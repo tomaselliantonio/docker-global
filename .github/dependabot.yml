@@ -1,16 +1,19 @@
 version: 2
 updates:
   - package-ecosystem: docker-compose
+    target-branch: develop
     directory: /
     schedule:
       interval: weekly
   - package-ecosystem: docker
+    target-branch: develop
     directories:
       - /projects-ctl
       - /it-tools
     schedule:
       interval: weekly
   - package-ecosystem: github-actions
+    target-branch: develop
     directory: /
     schedule:
       interval: weekly

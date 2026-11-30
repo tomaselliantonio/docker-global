@@ -30,6 +30,7 @@ With docker-global running, also run the full tests: `python tests/e2e.py`.
 - Pin new images to a version.
 - Do not load fonts, scripts or styles from external sites.
 - When behaviour changes, update the guide and add a line to `CHANGELOG.md` under `## [Non rilasciato]`.
+- Work on a branch from `develop` and open the pull request against `develop`. `main` holds released versions only.
 
 ## Themes and wallpapers
 
@@ -39,7 +40,7 @@ With docker-global running, also run the full tests: `python tests/e2e.py`.
 
 1. In `CHANGELOG.md`, rename `## [Non rilasciato]` to `## [X.Y.Z] - YYYY-MM-DD`.
 2. Check it: `python scripts/release_notes.py vX.Y.Z`.
-3. Merge into `main`, then tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. Merge `develop` into `main`, then tag `main` and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 The `release` workflow runs the tests and publishes the GitHub release with those notes. The web guide reads the same file.
 
