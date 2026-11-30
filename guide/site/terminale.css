@@ -1,0 +1,40 @@
+@import url("vetro.css");
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap; src: url("fonts/jetbrains-mono-700-normal.woff2") format("woff2"); }
+
+:root[data-theme="terminale"] {
+  --bg: #090b0a;
+  --ink: color-mix(in srgb, var(--dg-accent) 40%, #eef2ee);
+  --soft: color-mix(in srgb, var(--dg-accent) 68%, #9aa39c);
+  --faint: color-mix(in srgb, var(--dg-accent) 38%, #7d857f);
+  --line: color-mix(in srgb, var(--dg-accent) 30%, transparent);
+  --hover: color-mix(in srgb, var(--dg-accent) 12%, transparent);
+  --track: color-mix(in srgb, var(--dg-accent) 30%, transparent);
+  --well: #0d100e;
+  --solid: #0d100e;
+  --glass: transparent;
+  --paper: transparent;
+  --blur: none;
+  --drop: 0 0 0 1px var(--line);
+  --font: var(--mono);
+  background: var(--bg);
+}
+
+body { font-size: 13.5px; }
+body::before { display: none; }
+input, select, button { font-family: var(--mono) !important; }
+
+.top { grid-template-rows: 52px auto; padding-top: 0; }
+.top::before { border-radius: 0; box-shadow: 0 1px 0 var(--line); }
+.meta { padding-left: 4px; color: var(--dg-accent); }
+.back { margin: 0; border-radius: 0; background: none; }
+h1 { padding: 34px 0 24px; color: var(--ink); font: 700 30px/1.3 var(--mono); text-align: left; text-transform: lowercase; text-shadow: none; }
+h1::before { content: "# "; color: var(--dg-accent); }
+
+nav, section, #nessuno, nav a, input, select, .meta a, .copy, #cerca, pre, form, .release, code, .check input, .check input::after { border-radius: 0 !important; }
+h2 { color: var(--dg-accent); font-size: 19px; text-transform: lowercase; }
+h3 { font-size: 14px; }
+nav a { text-transform: lowercase; font-size: 13px; }
+nav a[aria-current="true"] { background: var(--dg-accent); color: var(--bg); box-shadow: none; }
+.check input:checked { background: var(--dg-accent); }
+.check input::after { background: var(--bg); }
+::selection { color: var(--bg); }

@@ -1,0 +1,20 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/settings/
+
+title: Docker Global
+headerStyle: clean
+theme: dark
+color: slate
+cardBlur: xl
+useEqualHeights: true
+hideVersion: true
+fiveColumns: true
+
+layout:
+  Strumenti:
+    tab: Home
+    icon: mdi-toolbox-outline
+  Sistema:
+    tab: Home
+    icon: mdi-server-network

@@ -1,0 +1,38 @@
+name: check
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose
+        run: docker compose config -q
+      - name: Sintassi Python e JavaScript
+        run: |
+          python3 -m py_compile onboard projects-ctl/app.py scripts/release_notes.py tests/*.py
+          node --check homepage/config/custom.js
+          node --check guide/site/app.js
+          node --check guide/site/look.js
+      - name: Sfondi elencati in THIRD-PARTY.md
+        run: |
+          for f in homepage/wallpapers/*.webp; do
+            case "$f" in *-mini.webp) continue ;; esac
+            grep -qF "$f" THIRD-PARTY.md || { echo "manca la licenza di $f"; exit 1; }
+          done
+      - name: Test
+        run: python3 -m unittest discover -s tests -v
+
+  it-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Costruzione di IT-Tools
+        run: docker build -q it-tools

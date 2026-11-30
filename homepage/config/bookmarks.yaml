@@ -1,0 +1,31 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/bookmarks
+
+- Developer:
+    - GitHub:
+        - abbr: GH
+          href: https://github.com/
+          icon: github.png
+    - Docker Hub:
+        - abbr: DH
+          href: https://hub.docker.com/
+          icon: "si-docker-#2496ED"
+    - MDN Web Docs:
+        - abbr: MD
+          href: https://developer.mozilla.org/
+          icon: "si-mdnwebdocs-#000000"
+
+- Docs:
+    - Traefik:
+        - abbr: TR
+          href: https://doc.traefik.io/traefik/
+          icon: traefik.png
+    - Homepage:
+        - abbr: HP
+          href: https://gethomepage.dev/
+          icon: homepage.png
+    - Docker Compose:
+        - abbr: DC
+          href: https://docs.docker.com/compose/
+          icon: "si-docker-#2496ED"

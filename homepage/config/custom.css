@@ -1,0 +1,123 @@
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/jetbrains-mono-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/jetbrains-mono-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; font-style: normal; font-display: swap; src: url("/fonts/jetbrains-mono-700-normal.woff2") format("woff2"); }
+
+:root {
+  --dg-surface: #171b24;
+  --dg-ink: #f5f5f7;
+  --dg-soft: rgba(235, 235, 245, 0.66);
+  --dg-line: rgba(255, 255, 255, 0.12);
+  --dg-hover: rgba(255, 255, 255, 0.09);
+  --dg-accent: #0a84ff;
+  --dg-radius: 14px;
+  --dg-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+html, body { background-color: #10141c !important; }
+
+html::before {
+  content: "Docker Global";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #10141c;
+  color: #f5f5f7;
+  font: 600 1.8rem var(--dg-font);
+  letter-spacing: -0.02em;
+  animation: boot-out 0.4s ease 6s forwards;
+}
+
+html[data-ready]:has(.docker-status)::before {
+  opacity: 0;
+  visibility: hidden;
+  animation: none;
+  transition: opacity 0.4s ease 0.5s, visibility 0s linear 0.9s;
+}
+
+@keyframes boot-out { to { opacity: 0; visibility: hidden; } }
+
+#dg-panel {
+  position: fixed;
+  z-index: 60;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  width: min(340px, calc(100% - 28px));
+  padding: 18px;
+  overflow: auto;
+  background: var(--dg-surface);
+  color: var(--dg-ink);
+  border-radius: calc(var(--dg-radius) * 2);
+  font: 14px var(--dg-font);
+  transform: translateX(calc(100% + 30px));
+  visibility: hidden;
+  transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.6s;
+}
+
+#dg-panel.open { transform: none; visibility: visible; }
+#dg-panel header { display: flex; justify-content: space-between; align-items: center; }
+#dg-panel h2 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+#dg-panel h3 { margin: 22px 0 9px; font-size: 12px; font-weight: 600; color: var(--dg-soft); }
+#dg-panel button, #dg-panel .dg-file { color: inherit; font: inherit; cursor: pointer; }
+#dg-panel button { background: none; border: 0; padding: 0; }
+#dg-panel :focus-visible, #dg-actions :focus-visible { outline: 3px solid var(--dg-accent); outline-offset: 2px; }
+#dg-panel .dg-close { width: 34px; height: 34px; font-size: 22px; line-height: 1; border-radius: var(--dg-radius); }
+#dg-panel .dg-close:hover { background: var(--dg-hover); }
+
+.dg-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.dg-two { grid-template-columns: repeat(2, 1fr); }
+#dg-panel [hidden] { display: none !important; }
+html[data-nolinks] #bookmarks { display: none !important; }
+#dg-panel .dg-choice { font-size: 12px; text-align: center; }
+.dg-choice i { display: block; height: 56px; margin-bottom: 6px; border-radius: var(--dg-radius); background-size: cover; background-position: center; box-shadow: 0 0 0 1px var(--dg-line); }
+.dg-choice[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--dg-surface), 0 0 0 4px var(--dg-accent); }
+.dg-choice[aria-pressed="true"] { font-weight: 700; }
+
+.dg-swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+#dg-panel .dg-swatches button { width: 26px; height: 26px; border-radius: 50%; background: var(--c); }
+#dg-panel .dg-swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--dg-surface), 0 0 0 4px var(--c); }
+
+#dg-panel input[type="range"] { width: 100%; accent-color: var(--dg-accent); }
+.dg-file { display: block; margin-top: 10px; padding: 9px; text-align: center; border-radius: var(--dg-radius); background: var(--dg-hover); font-size: 13px; }
+.dg-file:focus-within { outline: 3px solid var(--dg-accent); }
+.dg-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.dg-error { min-height: 1em; margin: 6px 0 0; font-size: 12px; font-weight: 700; }
+#dg-panel .dg-opt { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 9px 0; text-align: left; }
+.dg-opt + .dg-opt { border-top: 1px solid var(--dg-line) !important; }
+.dg-opt i { position: relative; flex: none; width: 46px; height: 28px; border-radius: var(--dg-radius); background: rgba(128, 128, 128, 0.45); transition: background 0.4s; }
+.dg-opt i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: var(--dg-radius); background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1); }
+.dg-opt[aria-checked="true"] i { background: #30d158; }
+.dg-opt[aria-checked="true"] i::after { transform: translateX(18px); }
+
+.information-widget-greeting span[role="button"] { cursor: pointer; }
+.information-widget-greeting span:focus-visible { outline: 3px solid var(--dg-accent); outline-offset: 4px; }
+
+#dg-name {
+  position: fixed;
+  inset: 0;
+  margin: auto !important;
+  height: fit-content;
+  width: min(30rem, calc(100vw - 2rem));
+  padding: 1.6rem;
+  background: var(--dg-surface);
+  color: var(--dg-ink);
+  border: 1px solid var(--dg-line);
+  border-radius: calc(var(--dg-radius) * 2);
+  font-family: var(--dg-font);
+}
+
+#dg-name::backdrop { background: rgba(8, 10, 16, 0.6); }
+#dg-name h2 { margin: 0 0 1.2rem; font-size: 1.6rem; font-weight: 650; letter-spacing: -0.02em; }
+#dg-name label { display: block; font-size: 12px; font-weight: 600; }
+#dg-name input { width: 100%; margin-top: 0.4rem; padding: 0.6rem 0.8rem; background: transparent; color: inherit; border: 1px solid var(--dg-line); border-radius: var(--dg-radius); font-size: 1.1rem; }
+#dg-name input:focus { outline: 3px solid var(--dg-accent); }
+#dg-name p { margin: 0.9rem 0 1.2rem; font-size: 12px; color: var(--dg-soft); }
+#dg-name div { display: flex; justify-content: flex-end; gap: 0.6rem; }
+#dg-name button { min-width: 7rem; padding: 0.55rem 0.9rem; background: var(--dg-hover); color: inherit; border: 0; border-radius: var(--dg-radius); font-weight: 600; cursor: pointer; }
+#dg-name button[type="submit"] { background: var(--dg-accent); color: #fff; }
+#dg-name button:focus-visible { outline: 3px solid var(--dg-accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { #dg-panel, .dg-opt i::after { transition: none; } }

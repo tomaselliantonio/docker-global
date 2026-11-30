@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilità / Security
+    url: https://github.com/tomaselliantonio/docker-global/security/advisories/new
+    about: Segnalala in privato / Report it privately

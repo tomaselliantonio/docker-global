@@ -1,0 +1,27 @@
+@import url("vetro.css");
+
+section, #nessuno { position: relative; border-radius: 12px; }
+nav { border-radius: 12px; }
+nav a, input, select, .meta a, .back, .copy, #cerca { border-radius: 8px; }
+nav a[aria-current="true"] { background: var(--dg-accent, #0a84ff); color: #fff; box-shadow: none; }
+
+.top { max-width: none; margin: 0 -14px; padding: 0; grid-template-rows: 36px auto; }
+.top::before { border-radius: 0; box-shadow: 0 0.5px 0 var(--line); }
+.meta { padding-left: 16px; font-size: 13px; }
+.back { padding: 2px 12px; }
+h1 { font-size: clamp(32px, 4vw, 46px); font-weight: 600; }
+
+section { padding-top: 54px; }
+section::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 20px 0 0 #febc2e, 40px 0 0 #28c840;
+}
+section::after { content: ""; position: absolute; top: 38px; left: 0; right: 0; border-top: 1px solid var(--line); }
+pre, form, .release { border-radius: 10px; }

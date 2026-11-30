@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+import argparse, json, os, re, subprocess, sys
+
+MARK = "# Generato da docker-global/onboard"
+ROOT = os.path.dirname(os.path.abspath(__file__))
+HELP = """Uso:
+  python onboard <cartella> [servizio:porta ...]       progetto con compose, Dockerfile, Node, PHP, Django o sito statico
+  python onboard <cartella> --image IMG --command CMD --port N      qualsiasi altro linguaggio
+  python onboard --url PORTA --name NOME               programma già avviato sul PC, senza Docker
+
+Opzioni:
+  --name nome       nome usato per l'indirizzo http://nome.localhost
+  --group "Titolo"  titolo del gruppo in homepage (default: dal nome)
+  --port N          porta su cui risponde il progetto
+  --image IMG       immagine Docker con cui eseguirlo
+  --command CMD     comando di avvio (deve ascoltare su 0.0.0.0)
+  --dry-run         mostra l'anteprima senza scrivere né avviare nulla
+  --no-up           scrive i file senza avviare
+
+I file già presenti nel progetto non vengono mai sovrascritti (salvo quelli generati da onboard).
+"""
+BASES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")
+OVERRIDES = ("compose.override.yaml", "compose.override.yml", "docker-compose.override.yaml", "docker-compose.override.yml")
+SOCAT = "alpine/socat:1.8.0.3"
+
+HTTP_PORTS = {80, 443, 3000, 3001, 4000, 4200, 5000, 5173, 8000, 8025, 8080, 8081, 8888, 9000}
+NOT_WEB = re.compile(r"(^|_|-)(db|mysql|mariadb|postgres|mongo|redis|memcached)($|_|-)", re.I)
+BACKGROUND = re.compile(r"(^|_|-)(php|worker|queue|cron)($|_|-)", re.I)
+ICON = {"nginx": "nginx.png", "mailpit": "mailpit.png", "pma": "phpmyadmin.png", "phpmyadmin": "phpmyadmin.png", "adminer": "adminer.png"}
+
+
+def parse_args():
+    if len(sys.argv) == 1 or sys.argv[1] in ("-h", "--help"):
+        print(HELP)
+        sys.exit(0)
+    p = argparse.ArgumentParser(add_help=False)
+    p.add_argument("dir", nargs="?")
+    p.add_argument("services", nargs="*")
+    for opt in ("--name", "--group", "--image", "--command"):
+        p.add_argument(opt)
+    p.add_argument("--port", type=int)
+    p.add_argument("--url")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--no-up", action="store_true")
+    return p.parse_intermixed_args()
+
+
+def slugify(text):
+    slug = re.sub(r"[^a-z0-9-]+", "-", text.lower()).strip("-")
+    if not slug:
+        sys.exit(f"nome non valido: '{text}'. Usa --name con lettere o numeri.")
+    return slug
+
+
+def q(value):
+    return json.dumps(str(value).replace("$", "$$"), ensure_ascii=False)
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def labels(project, service, port, host, title, group, icon):
+    router = f"{project}_{service}".replace("-", "_")
+    values = [
+        "traefik.enable=true",
+        "traefik.docker.network=web_network",
+        f"traefik.http.routers.{router}.rule=Host(`{host}`)",
+        f"traefik.http.routers.{router}.entrypoints=web",
+        f"traefik.http.routers.{router}.service={router}",
+        f"traefik.http.services.{router}.loadbalancer.server.port={port}",
+        f"docker-global.project={group}",
+        f"homepage.group={group}",
+        f"homepage.name={title}",
+        f"homepage.icon={icon}",
+        f"homepage.href=http://{host}/",
+    ]
+    return ["    labels:"] + [f"      - {q(v)}" for v in values]
+
+
+NETWORKS = ["", "networks:", "  web_network:", "    external: true", "    name: web_network"]
+
+
+def node_recipe(pdir):
+    try:
+        pkg = json.loads(read(os.path.join(pdir, "package.json")))
+    except ValueError:
+        sys.exit("package.json non leggibile.")
+    deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
+    scripts = pkg.get("scripts", {})
+    script = next((s for s in ("dev", "start", "serve") if s in scripts), None)
+    if not script:
+        return None
+    if os.path.exists(os.path.join(pdir, "pnpm-lock.yaml")):
+        install, run = "corepack enable && pnpm install", f"pnpm run {script}"
+    elif os.path.exists(os.path.join(pdir, "yarn.lock")):
+        install, run = "corepack enable && yarn install", f"yarn run {script}"
+    else:
+        install, run = "npm install", f"npm run {script}"
+    sep = " " if run.startswith("pnpm") else " -- "
+    text = scripts[script]
+    kind, port, extra, env = "Node", 3000, "", {"HOST": "0.0.0.0"}
+    if "vite" in text:
+        kind, port, extra = "Vite", 5173, "--host 0.0.0.0 --port 5173"
+    elif "next" in deps:
+        kind, extra = "Next.js", "-H 0.0.0.0"
+    elif "@angular/core" in deps:
+        kind, port, extra = "Angular", 4200, "--host 0.0.0.0"
+    elif "astro" in deps:
+        kind, port, extra = "Astro", 4321, "--host 0.0.0.0"
+    elif "react-scripts" in deps:
+        kind = "Create React App"
+    env["PORT"] = str(port)
+    command = f"{install} && {run}" + (sep + extra if extra else "")
+    return {"kind": kind, "image": "node:22-alpine", "command": command, "port": port, "env": env,
+            "workdir": "/app", "keep": ["/app/node_modules"]}
+
+
+def detect(pdir, a):
+    has = lambda *p: os.path.exists(os.path.join(pdir, *p))
+    if a.image or a.command:
+        if not (a.image and a.command and a.port):
+            sys.exit("In modalità manuale servono insieme --image, --command e --port.")
+        return {"kind": "manuale", "image": a.image, "command": a.command, "port": a.port, "workdir": "/app"}
+    if has("Dockerfile"):
+        found = re.search(r"(?im)^\s*EXPOSE\s+(\d+)", read(os.path.join(pdir, "Dockerfile")))
+        port = a.port or (int(found.group(1)) if found else None)
+        if not port:
+            sys.exit("Il Dockerfile non ha EXPOSE: indica la porta con --port N.")
+        return {"kind": "Dockerfile", "build": True, "port": port}
+    if has("package.json"):
+        r = node_recipe(pdir)
+        if r:
+            return r
+    if has("manage.py"):
+        install = "pip install -r requirements.txt && " if has("requirements.txt") else "pip install django && "
+        return {"kind": "Django", "image": "python:3.12-slim", "workdir": "/app", "port": 8000,
+                "command": install + "python manage.py runserver 0.0.0.0:8000"}
+    if has("index.php") or has("public", "index.php"):
+        public = " -t public" if has("public", "index.php") else ""
+        return {"kind": "PHP", "image": "php:8.3-cli-alpine", "workdir": "/app", "port": 8000,
+                "command": "php -S 0.0.0.0:8000" + public}
+    if has("index.html"):
+        return {"kind": "sito statico", "image": "nginx:stable-alpine", "port": 80, "static": True}
+    sys.exit(
+        "Non riconosco il tipo di progetto. Puoi aggiungerlo comunque:\n"
+        '  python onboard <cartella> --image IMMAGINE --command "COMANDO" --port N\n'
+        "Esempio (Go):\n"
+        '  python onboard ../mio-go --image golang:alpine --command "go run ." --port 8080\n'
+        "Oppure avvialo come fai di solito e collega la porta:\n"
+        "  python onboard --url 8080 --name mio-go"
+    )
+
+
+def new_compose(project, group, recipe, port):
+    host = f"{project}.localhost"
+    lines = [f"{MARK} ({recipe['kind']})", f"name: {project}", "services:", "  app:"]
+    if recipe.get("build"):
+        lines.append("    build: .")
+    else:
+        lines.append(f"    image: {q(recipe['image'])}")
+    if recipe.get("static"):
+        lines += ["    volumes:", '      - "./:/usr/share/nginx/html:ro"',
+                  "    configs:", "      - source: site", "        target: /etc/nginx/conf.d/default.conf"]
+    elif recipe.get("workdir"):
+        w = recipe["workdir"]
+        lines += [f"    working_dir: {w}", "    volumes:", f"      - {q('./:' + w)}"]
+        lines += [f"      - {q(v)}" for v in recipe.get("keep", [])]
+    if recipe.get("command"):
+        lines.append(f"    command: [\"sh\", \"-c\", {q(recipe['command'])}]")
+    if recipe.get("env"):
+        lines.append("    environment:")
+        lines += [f"      - {q(k + '=' + v)}" for k, v in recipe["env"].items()]
+    if recipe.get("extra_hosts"):
+        lines += ["    extra_hosts:", '      - "host.docker.internal:host-gateway"']
+    if recipe.get("args"):
+        lines.append("    command: " + json.dumps(recipe["args"]))
+    lines += ["    security_opt:", '      - "no-new-privileges:true"', "    networks: [web_network]"]
+    lines += labels(project, "app", port, host, project.replace("-", " ").title(), group, "mdi-web")
+    if recipe.get("static"):
+        lines += ["", "configs:", "  site:", "    content: |",
+                  "      server {", "        listen 80;", "        root /usr/share/nginx/html;",
+                  "        location ~ /\\. { return 404; }", "      }"]
+    return "\n".join(lines + NETWORKS) + "\n"
+
+
+def guess_port(svc):
+    cands = [int(p["target"]) for p in svc.get("ports") or [] if isinstance(p, dict) and p.get("target")]
+    cands += [int(str(e).split("/")[0].split("-")[0]) for e in svc.get("expose") or []]
+    for c in cands:
+        if c in HTTP_PORTS:
+            return c
+    if cands:
+        return cands[0]
+    if re.match(r"^(nginx|httpd|caddy|traefik/whoami)", str(svc.get("image") or "")):
+        return 80
+    return None
+
+
+def choose(services, picks, port_opt):
+    chosen = []
+    for p in picks:
+        s, _, port = p.partition(":")
+        if s not in services:
+            sys.exit(f"servizio '{s}' non esiste. Disponibili: {', '.join(services)}")
+        port = int(port) if port else port_opt or guess_port(services[s])
+        if not port:
+            sys.exit(f"porta di '{s}' non rilevata, usa {s}:PORTA")
+        chosen.append((s, port))
+    if chosen:
+        return chosen
+    for s, svc in services.items():
+        web_image = re.match(r"^(nginx|httpd|caddy)", str(svc.get("image") or ""))
+        if NOT_WEB.search(s) or (BACKGROUND.search(s) and not svc.get("ports") and not web_image):
+            continue
+        port = guess_port(svc)
+        if port:
+            chosen.append((s, port))
+    if not chosen and port_opt and len(services) == 1:
+        chosen = [(next(iter(services)), port_opt)]
+    if not chosen:
+        sys.exit(f"Nessun servizio web rilevato. Indicalo: python onboard <cartella> servizio:porta\nServizi: {', '.join(services)}")
+    return chosen
+
+
+def compose_override(pdir, a, base):
+    own = [f for f in OVERRIDES if os.path.exists(os.path.join(pdir, f)) and not read(os.path.join(pdir, f)).startswith(MARK)]
+    files = [base] + own[:1]
+    cmd = ["docker", "compose"] + [x for f in files for x in ("-f", f)] + ["config", "--format", "json"]
+    r = subprocess.run(cmd, cwd=pdir, capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        sys.exit("docker compose config fallito:\n" + r.stderr)
+    cfg = json.loads(r.stdout)
+    services = cfg.get("services", {})
+    project = slugify(a.name or cfg.get("name") or os.path.basename(pdir))
+    group = a.group or project.replace("-", " ").title()
+    chosen = choose(services, a.services, a.port)
+
+    lines = [f"{MARK}: aggiunge il progetto a Traefik e Homepage", "services:"]
+    hosts = []
+    web = dict(chosen)
+    for s, svc in services.items():
+        lines.append(f"  {s}:")
+        if s not in web:
+            lines += ["    labels:", f"      - {q('docker-global.project=' + group)}"]
+            continue
+        if svc.get("network_mode"):
+            sys.exit(f"'{s}' usa network_mode: non può entrare in web_network. Usa --url con la sua porta.")
+        first = s == chosen[0][0]
+        host = f"{project}.localhost" if first else f"{slugify(s)}.{project}.localhost"
+        hosts.append((s, web[s], host))
+        nets = list(svc.get("networks") or {"default": None})
+        if "web_network" not in nets:
+            nets.append("web_network")
+        title = (project if first else s).replace("-", " ").title()
+        lines.append(f"    networks: [{', '.join(nets)}]")
+        lines += labels(project, s, web[s], host, title, group, ICON.get(s.lower(), "mdi-web"))
+    out = "\n".join(lines + NETWORKS) + "\n"
+
+    if own:
+        target = "docker-compose.traefik.yml"
+        run_files = files + [target]
+        up = ["docker", "compose"] + [x for f in run_files for x in ("-f", f)] + ["up", "-d"]
+        note = (f"Il progetto ha già {own[0]}: non lo tocco.\n"
+                f"Per ricreare i container usa: {' '.join(up)}")
+    else:
+        target = "compose.override.yaml" if base.startswith("compose.") else "docker-compose.override.yml"
+        up = ["docker", "compose", "up", "-d"]
+        note = f"Se il progetto è condiviso con altri, non mettere {target} su git."
+    return project, hosts, target, out, up, note
+
+
+def main():
+    a = parse_args()
+    if a.group and re.search(r"[`\r\n]", a.group):
+        sys.exit("titolo del gruppo non valido")
+
+    if a.url:
+        found = re.fullmatch(r"(?:(?:http://)?(?:localhost|127\.0\.0\.1):)?(\d{1,5})/?", a.url)
+        if not found or not 0 < int(found.group(1)) < 65536:
+            sys.exit("--url accetta una porta del tuo PC, per esempio 8080 o http://localhost:8080")
+        if not a.name:
+            sys.exit("con --url serve anche --name")
+        project = slugify(a.name)
+        pdir = os.path.join(ROOT, "local", "projects", project)
+        port = int(found.group(1))
+        recipe = {"kind": f"collegamento a localhost:{port}", "image": SOCAT, "extra_hosts": True,
+                  "args": ["TCP-LISTEN:80,fork,reuseaddr", f"TCP:host.docker.internal:{port}"]}
+        target = "docker-compose.yml"
+        group = a.group or project.replace("-", " ").title()
+        out = new_compose(project, group, recipe, 80)
+        hosts = [("app", port, f"{project}.localhost")]
+        up = ["docker", "compose", "up", "-d"]
+        note = "Il programma va avviato come sempre: il pulsante accende e spegne solo il collegamento."
+    else:
+        if not a.dir:
+            sys.exit("indica la cartella del progetto (oppure usa --url)")
+        pdir = os.path.abspath(a.dir)
+        if not os.path.isdir(pdir):
+            sys.exit(f"cartella non trovata: {pdir}")
+        base = next((f for f in BASES if os.path.exists(os.path.join(pdir, f))), None)
+        if base and not read(os.path.join(pdir, base)).startswith(MARK):
+            if a.image or a.command:
+                sys.exit(f"Il progetto ha già {base}: --image e --command non servono. Usa servizio:porta.")
+            project, hosts, target, out, up, note = compose_override(pdir, a, base)
+        else:
+            if a.services:
+                sys.exit("servizio:porta vale solo per progetti con compose. Usa --port.")
+            project = slugify(a.name or os.path.basename(pdir))
+            group = a.group or project.replace("-", " ").title()
+            recipe = detect(pdir, a)
+            port = a.port or recipe["port"]
+            if "env" in recipe:
+                recipe["env"]["PORT"] = str(port)
+                recipe["command"] = recipe["command"].replace(f"--port {recipe['port']}", f"--port {port}")
+            target = base or "docker-compose.yml"
+            out = new_compose(project, group, recipe, port)
+            hosts = [("app", port, f"{project}.localhost")]
+            up = ["docker", "compose", "up", "-d"] + (["--build"] if recipe.get("build") else [])
+            note = f"Tipo rilevato: {recipe['kind']}. Se non parte, controlla con: docker compose logs -f"
+
+    path = os.path.join(pdir, target)
+    if os.path.exists(path) and not read(path).startswith(MARK):
+        sys.exit(f"{path} esiste già e non è stato generato da onboard: non lo sovrascrivo.")
+
+    print(f"Progetto: {project}\n")
+    for s, port, host in hosts:
+        print(f"  {s:<20} :{port:<6} -> http://{host}")
+    print(f"\n{note}\n")
+    if a.dry_run:
+        print(f"--dry-run: nessun file scritto. Anteprima di {path}:\n")
+        print(out)
+        return 0
+
+    os.makedirs(pdir, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(out)
+    print(f"Scritto: {path}")
+    if a.no_up:
+        print(f"\nPer avviarlo:\n  cd {pdir}\n  {' '.join(up)}")
+        return 0
+    print("\n$ " + " ".join(up))
+    return subprocess.run(up, cwd=pdir).returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,43 @@
+@import url("vetro.css");
+
+:root[data-theme="studio"] {
+  --bg: #111214;
+  --ink: #ececee;
+  --soft: #b4b5bb;
+  --faint: #8b8d95;
+  --line: #292b31;
+  --hover: rgba(255, 255, 255, 0.06);
+  --track: #3a3c44;
+  --well: #0c0d0f;
+  --solid: #191a1e;
+  --glass: #17181b;
+  --paper: #191a1e;
+  --blur: none;
+  --drop: 0 0 0 1px var(--line);
+}
+
+:root[data-theme="studio"][data-mode="light"] {
+  --bg: #fbfbfa;
+  --ink: #1b1c1f;
+  --soft: #50525a;
+  --faint: #6c6e76;
+  --line: #e4e4e1;
+  --hover: rgba(0, 0, 0, 0.05);
+  --track: #c9cad0;
+  --well: #f4f4f2;
+  --solid: #ffffff;
+  --glass: #f2f2f0;
+  --paper: #ffffff;
+}
+
+:root[data-theme="studio"] { background: var(--bg); }
+body::before { display: none; }
+
+.top { grid-template-rows: 56px auto; padding-top: 0; }
+.top::before { border-radius: 0; box-shadow: 0 1px 0 var(--line); background: none; }
+.meta { padding-left: 4px; }
+.back { border-radius: 7px; margin: 0; }
+h1 { padding: 34px 0 22px; color: var(--ink); font-size: 30px; text-align: left; text-shadow: none; }
+
+nav, section, #nessuno { border-radius: 10px; }
+nav a, input, select, .meta a, .copy, #cerca, pre, form, .release { border-radius: 7px; }

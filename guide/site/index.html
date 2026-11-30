@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="it" data-theme="vetro" data-mode="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guida · Docker Global</title>
+  <link rel="icon" href="data:,">
+  <link id="dg-theme" rel="stylesheet" href="vetro.css">
+  <script src="look.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenuto">Vai al contenuto</a>
+
+  <header class="top">
+    <h1>Guida<span>.</span></h1>
+    <p class="meta">Docker Global <a href="#versioni" id="versione" hidden></a></p>
+    <a class="back" href="/">← Homepage</a>
+  </header>
+
+  <div class="layout">
+    <nav aria-label="Sezioni">
+      <label for="cerca">Cerca nella guida</label>
+      <input id="cerca" type="search" autocomplete="off" placeholder="Cerca nella guida">
+      <ol id="indice">
+        <li><a href="#inizio">Per iniziare</a></li>
+        <li><a href="#uso">Uso quotidiano</a></li>
+        <li><a href="#progetti">Aggiungere un progetto</a></li>
+        <li><a href="#codice">Codice di accesso</a></li>
+        <li><a href="#personalizza">Personalizzare</a></li>
+        <li><a href="#sicurezza">Sicurezza</a></li>
+        <li><a href="#problemi">Problemi comuni</a></li>
+        <li><a href="#versioni">Versioni</a></li>
+      </ol>
+    </nav>
+
+    <main id="contenuto">
+      <p id="nessuno" hidden>Nessuna sezione contiene queste parole.</p>
+
+      <section id="inizio">
+        <h2>Per iniziare</h2>
+        <p>Docker Global è una homepage locale con gli strumenti di tutti i giorni e i tuoi progetti. È raggiungibile solo dal tuo computer.</p>
+        <div class="table"><table>
+          <thead><tr><th>Cosa</th><th>Indirizzo</th></tr></thead>
+          <tbody>
+            <tr><td>Homepage</td><td><a href="http://homepage.localhost">homepage.localhost</a></td></tr>
+            <tr><td>IT-Tools, utilità per sviluppatori</td><td><a href="http://tools.localhost">tools.localhost</a></td></tr>
+            <tr><td>Excalidraw, disegni e diagrammi</td><td><a href="http://draw.localhost">draw.localhost</a></td></tr>
+            <tr><td>Stirling PDF, unire, dividere e comprimere PDF</td><td><a href="http://pdf.localhost">pdf.localhost</a></td></tr>
+            <tr><td>Traefik, rotte e servizi (con password)</td><td><a href="http://traefik.localhost/dashboard/">traefik.localhost</a></td></tr>
+          </tbody>
+        </table></div>
+        <p>Tutti i comandi di questa guida si lanciano da un terminale nella cartella <code>docker-global</code>.</p>
+      </section>
+
+      <section id="uso">
+        <h2>Uso quotidiano</h2>
+        <h3>Accendere, anche dopo un riavvio del computer</h3>
+        <pre><code>docker compose up -d</code></pre>
+        <h3>Spegnere</h3>
+        <pre><code>docker compose stop</code></pre>
+        <h3>Aggiornare</h3>
+        <pre><code>git pull
+docker compose up -d --build --remove-orphans</code></pre>
+        <p>Dopo l'aggiornamento controlla le novità nella sezione <a href="#versioni">Versioni</a>.</p>
+      </section>
+
+      <section id="progetti">
+        <h2>Aggiungere un progetto</h2>
+        <p>Compila i campi e copia il comando. Serve Python 3. Il progetto deve rispondere su una porta web.</p>
+
+        <form id="generatore">
+          <label>Che progetto è?
+            <select name="tipo">
+              <option value="auto">Compose, Node, Django, PHP o sito statico</option>
+              <option value="dockerfile">Ha un Dockerfile</option>
+              <option value="manuale">Un altro linguaggio</option>
+              <option value="url">È già avviato sul computer, senza Docker</option>
+            </select>
+          </label>
+          <label data-tipi="auto dockerfile manuale">Cartella del progetto
+            <input name="cartella" value="../mio-progetto">
+          </label>
+          <label data-tipi="manuale">Immagine Docker
+            <input name="immagine" value="golang:alpine">
+          </label>
+          <label data-tipi="manuale">Comando di avvio
+            <input name="comando" value="go run .">
+          </label>
+          <label data-tipi="auto dockerfile manuale url">Porta <small data-tipi="auto dockerfile">facoltativa</small>
+            <input name="porta" inputmode="numeric" pattern="[0-9]*" maxlength="5">
+          </label>
+          <label>Nome <small>usato nell'indirizzo</small>
+            <input name="nome" placeholder="mio-progetto">
+          </label>
+          <label>Titolo in homepage <small>facoltativo</small>
+            <input name="gruppo" placeholder="Mio Progetto">
+          </label>
+          <label>Terminale
+            <select name="sistema">
+              <option value="python">Windows</option>
+              <option value="python3">macOS o Linux</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="anteprima" checked> Solo anteprima, senza scrivere né avviare</label>
+        </form>
+
+        <p id="avviso" role="status"></p>
+        <pre><code id="comando"></code></pre>
+
+        <h3>Cosa succede</h3>
+        <ul>
+          <li>Se manca un file compose, <code>onboard</code> ne crea uno. I tuoi file non vengono sovrascritti.</li>
+          <li>Il progetto si apre su <code>http://nome.localhost</code> e compare in homepage con il pulsante accendi/spegni.</li>
+          <li>Il riconoscimento automatico crea un ambiente di sviluppo di base. Per database ed estensioni scrivi un file compose.</li>
+          <li>Il comando di un altro linguaggio deve ascoltare su <code>0.0.0.0</code>.</li>
+          <li>Con un programma già avviato, il pulsante accende e spegne solo il collegamento.</li>
+          <li>Nei progetti compose viene creato un file di override. Se il progetto è condiviso, non metterlo su git.</li>
+        </ul>
+      </section>
+
+      <section id="codice">
+        <h2>Codice di accesso</h2>
+        <p>La prima volta che premi <strong>Accendi</strong> o <strong>Spegni</strong>, il browser chiede un codice. Leggilo così e incollalo:</p>
+        <pre><code>docker compose exec projects-ctl cat /data/token</code></pre>
+        <p>In Git Bash su Windows scrivi <code>//data/token</code>, con due barre. Il browser ricorda il codice: non condividerlo.</p>
+        <p>Lo stesso codice apre la dashboard di Traefik: come utente scrivi <code>admin</code>, come password il codice.</p>
+      </section>
+
+      <section id="personalizza">
+        <h2>Personalizzare</h2>
+        <h3>Pannello Aspetto</h3>
+        <p>In homepage, il pulsante <strong>Aspetto</strong> in alto cambia tutto senza toccare file:</p>
+        <ul>
+          <li><strong>Vetro:</strong> foto di sfondo, app in un dock e progetti con interruttore.</li>
+          <li><strong>Scrivania:</strong> barra dei menu, dock in basso e un progetto per finestra.</li>
+          <li><strong>Studio:</strong> barra laterale ed elenchi compatti, adatto a tanti progetti.</li>
+          <li><strong>Terminale:</strong> carattere a spaziatura fissa e colore del testo a scelta.</li>
+          <li>Per ogni stile il pannello mostra le sue opzioni: modalità chiara o scura, sfondo, colore, opacità, icone e descrizioni. I link si possono nascondere.</li>
+          <li><strong>Usa una tua immagine</strong> carica uno sfondo dal computer.</li>
+          <li>Il nome nel saluto si sceglie al primo avvio e si cambia cliccandoci sopra.</li>
+        </ul>
+        <p>Anche questa guida segue stile, sfondo e colori scelti. Scelte, nome e immagine restano solo in quel browser: non vengono inviati né salvati nel progetto.</p>
+        <h3>Impostazioni con i file</h3>
+        <p>Le tue impostazioni restano sul computer: <code>docker-compose.override.yml</code>, <code>.env</code> e la cartella <code>local/</code> non vanno su git.</p>
+        <ol>
+          <li>Copia <code>docker-compose.override.example.yml</code> in <code>docker-compose.override.yml</code>.</li>
+          <li>Per dare ai progetti una scheda a parte, copia <code>homepage/config/settings.yaml</code> in <code>local/settings.yaml</code> e togli i commenti alle righe <code>volumes</code> nel file di override.</li>
+          <li>In <code>local/settings.yaml</code>, sotto <code>layout</code>, aggiungi un blocco per ogni progetto, con lo stesso titolo usato in homepage. Aggiungi <code>tab: Home</code> agli altri gruppi, se manca.</li>
+        </ol>
+        <pre><code>  Mio Progetto:
+    tab: Progetti</code></pre>
+        <p>Applica le modifiche:</p>
+        <pre><code>docker compose up -d</code></pre>
+      </section>
+
+      <section id="sicurezza">
+        <h2>Sicurezza</h2>
+        <h3>Cosa è protetto</h3>
+        <ul>
+          <li>La porta 80 ascolta solo sul tuo computer.</li>
+          <li>Nessun servizio usa direttamente il socket Docker: i proxy permettono la lettura, più avvio e arresto per il pulsante dei progetti.</li>
+          <li>Accendere e spegnere richiede il codice di accesso.</li>
+          <li>I progetti stanno su una rete separata dai servizi interni.</li>
+          <li>La dashboard di Traefik richiede utente e password.</li>
+        </ul>
+        <h3>Limiti da conoscere</h3>
+        <ul>
+          <li>La homepage non ha login. <strong>Non esporre la porta 80 in rete.</strong></li>
+          <li>Un container può raggiungere le pagine passando dal computer: vede homepage ed elenco dei progetti, ma senza codice non può accenderli né spegnerli.</li>
+          <li>I progetti si vedono tra loro.</li>
+          <li>Traefik e la homepage possono leggere i dettagli dei container, comprese le variabili d'ambiente.</li>
+          <li>Le icone vengono scaricate da internet.</li>
+          <li>Avvia solo progetti di cui ti fidi.</li>
+        </ul>
+        <p>Hai trovato una vulnerabilità? Segnalala in privato dalla scheda <em>Security</em> del repository, non con una segnalazione pubblica.</p>
+      </section>
+
+      <section id="problemi">
+        <h2>Problemi comuni</h2>
+        <details>
+          <summary>La pagina non si apre</summary>
+          <p>Controlla che Docker sia avviato, poi guarda lo stato dei servizi:</p>
+          <pre><code>docker compose ps</code></pre>
+        </details>
+        <details>
+          <summary>Errore "port is already allocated"</summary>
+          <p>Un altro programma usa la porta 80. Chiudilo e rilancia <code>docker compose up -d</code>.</p>
+        </details>
+        <details>
+          <summary>Errore "network web_network not found"</summary>
+          <pre><code>docker network create web_network</code></pre>
+        </details>
+        <details>
+          <summary>Linux: la homepage non vede i container</summary>
+          <p>Indica il gruppo del socket Docker e riavvia:</p>
+          <pre><code>echo "DOCKER_GID=$(stat -c %g /var/run/docker.sock)" >> .env
+docker compose up -d</code></pre>
+        </details>
+        <details>
+          <summary>Un progetto aggiunto non parte</summary>
+          <p>Dalla cartella del progetto leggi i log:</p>
+          <pre><code>docker compose logs -f</code></pre>
+        </details>
+        <details>
+          <summary>Il progetto risulta "non trovato"</summary>
+          <p>I container sono stati rimossi, per esempio con <code>docker compose down</code>. Rilancia <code>onboard</code> sulla sua cartella.</p>
+        </details>
+      </section>
+
+      <section id="versioni">
+        <h2>Versioni</h2>
+        <p>Cronologia dei rilasci, dalla più recente.</p>
+        <div id="rilasci"><p>Caricamento…</p></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

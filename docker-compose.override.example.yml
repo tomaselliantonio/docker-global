@@ -1,0 +1,10 @@
+# Copia in docker-compose.override.yml: Compose lo carica da solo e git lo ignora.
+
+services:
+  # homepage:
+  #   volumes:
+  #     - ./local/settings.yaml:/app/config/settings.yaml
+
+  projects-ctl:
+    environment:
+      - 'PROJECTS={"mio-progetto":"Mio Progetto"}'

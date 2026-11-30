@@ -1,0 +1,221 @@
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
+x-socket-proxy: &socket-proxy
+  <<: *hardening
+  image: wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
+  user: "65534:${DOCKER_GID:-0}"
+  read_only: true
+  cap_drop: [ALL]
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+
+services:
+  proxy-ro:
+    <<: *socket-proxy
+    container_name: dg_proxy_ro
+    command:
+      - "-loglevel=info"
+      - "-listenip=0.0.0.0"
+      - "-allowfrom=traefik,homepage"
+      - "-allowGET=(/v1\\.[0-9]+)?/(_ping|version|events|containers/json|containers/[a-zA-Z0-9_.-]+/(json|stats))"
+      - "-allowHEAD=/_ping"
+    networks: [dg_docker_ro]
+
+  proxy-ctl:
+    <<: *socket-proxy
+    container_name: dg_proxy_ctl
+    command:
+      - "-loglevel=info"
+      - "-listenip=0.0.0.0"
+      - "-allowfrom=projects-ctl"
+      - "-allowGET=(/v1\\.[0-9]+)?/containers/json"
+      - "-allowPOST=(/v1\\.[0-9]+)?/containers/[a-f0-9]+/(start|stop)"
+    networks: [dg_docker_ctl]
+
+  traefik:
+    <<: *hardening
+    image: traefik:v3.8.0@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17
+    container_name: traefik_global
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.endpoint=tcp://proxy-ro:2375"
+      - "--providers.docker.exposedbydefault=false"
+      - "--api.dashboard=true"
+      - "--entrypoints.web.address=:80"
+      - "--global.checknewversion=false"
+      - "--global.sendanonymoususage=false"
+    ports:
+      - "127.0.0.1:80:80"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    volumes:
+      - dg_auth:/auth:ro
+    depends_on:
+      proxy-ro:
+        condition: service_started
+      projects-ctl:
+        condition: service_healthy
+    networks:
+      dg_core:
+      dg_docker_ro:
+      web_network:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dg_core"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.localhost`)"
+      - "traefik.http.routers.dashboard.entrypoints=web"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.middlewares=dg-dashboard-auth"
+      - "traefik.http.middlewares.dg-dashboard-auth.basicauth.usersfile=/auth/users"
+      - "traefik.http.middlewares.dg-dashboard-auth.basicauth.removeheader=true"
+      - "homepage.group=Sistema"
+      - "homepage.name=Traefik"
+      - "homepage.icon=traefik.png"
+      - "homepage.href=http://traefik.localhost/dashboard/"
+      - "homepage.description=Reverse proxy e routing"
+
+  homepage:
+    <<: *hardening
+    image: ghcr.io/gethomepage/homepage:v2.8.0@sha256:019d8f063a7299e7c1c51ee4a70b692291809af3244894fbec2c2ac7d1f71b18
+    container_name: homepage
+    environment:
+      - HOMEPAGE_ALLOWED_HOSTS=homepage.localhost
+    volumes:
+      - ./homepage/config:/app/config
+      - ./homepage/fonts:/app/public/fonts:ro
+      - ./homepage/themes:/app/public/themes:ro
+      - ./homepage/wallpapers:/app/public/wallpapers:ro
+    depends_on: [proxy-ro]
+    networks: [dg_core, dg_docker_ro]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dg_core"
+      - "traefik.http.routers.homepage.rule=Host(`homepage.localhost`)"
+      - "traefik.http.routers.homepage.entrypoints=web"
+      - "traefik.http.routers.homepage.middlewares=dg-headers"
+      - "traefik.http.services.homepage.loadbalancer.server.port=3000"
+      - "traefik.http.middlewares.dg-headers.headers.customframeoptionsvalue=SAMEORIGIN"
+      - "traefik.http.middlewares.dg-headers.headers.contenttypenosniff=true"
+      - "traefik.http.middlewares.dg-headers.headers.referrerpolicy=no-referrer"
+
+  it-tools:
+    <<: *hardening
+    build: ./it-tools
+    image: it-tools-it:local
+    container_name: it_tools
+    networks: [dg_core]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dg_core"
+      - "traefik.http.routers.it-tools.rule=Host(`tools.localhost`)"
+      - "traefik.http.routers.it-tools.entrypoints=web"
+      - "traefik.http.services.it-tools.loadbalancer.server.port=80"
+      - "homepage.group=Strumenti"
+      - "homepage.name=IT-Tools"
+      - "homepage.icon=it-tools.png"
+      - "homepage.href=http://tools.localhost/"
+      - "homepage.description=Utility per sviluppatori"
+
+  excalidraw:
+    <<: *hardening
+    image: excalidraw/excalidraw:latest@sha256:f7ee194addd607bf831d2af0f0a34463dd4225e426cf35199ef0b12a803398e9
+    container_name: excalidraw
+    networks: [dg_core]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dg_core"
+      - "traefik.http.routers.excalidraw.rule=Host(`draw.localhost`)"
+      - "traefik.http.routers.excalidraw.entrypoints=web"
+      - "traefik.http.services.excalidraw.loadbalancer.server.port=80"
+      - "homepage.group=Strumenti"
+      - "homepage.name=Excalidraw"
+      - "homepage.icon=excalidraw.png"
+      - "homepage.href=http://draw.localhost/"
+      - "homepage.description=Lavagna e diagrammi a mano libera"
+
+  stirling-pdf:
+    <<: *hardening
+    image: stirlingtools/stirling-pdf:3.5.0-ultra-lite@sha256:352d0e8cbaca82ac59989875456935a33a554882f15466b5d6f93142ff9b0043
+    container_name: stirling-pdf
+    networks: [dg_core]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dg_core"
+      - "traefik.http.routers.stirling-pdf.rule=Host(`pdf.localhost`)"
+      - "traefik.http.routers.stirling-pdf.entrypoints=web"
+      - "traefik.http.services.stirling-pdf.loadbalancer.server.port=8080"
+      - "homepage.group=Strumenti"
+      - "homepage.name=Stirling PDF"
+      - "homepage.icon=mdi-file-pdf-box"
+      - "homepage.href=http://pdf.localhost/"
+      - "homepage.description=Unisci, dividi, comprimi PDF"
+
+  guide:
+    <<: *hardening
+    image: nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    container_name: dg_guide
+    volumes:
+      - ./guide/site:/usr/share/nginx/guide:ro
+      - ./guide/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./homepage/fonts:/usr/share/nginx/fonts:ro
+      - ./CHANGELOG.md:/usr/share/nginx/changelog/CHANGELOG.md:ro
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID, NET_BIND_SERVICE]
+    networks: [dg_core]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.guide.rule=Host(`homepage.localhost`) && PathPrefix(`/guida`)"
+      - "traefik.http.routers.guide.entrypoints=web"
+      - "traefik.http.services.guide.loadbalancer.server.port=80"
+
+  projects-ctl:
+    <<: *hardening
+    build: ./projects-ctl
+    image: projects-ctl:local
+    container_name: projects_ctl
+    environment:
+      - PROJECTS={}
+      - ALLOWED_ORIGINS=http://homepage.localhost
+      - DOCKER_PROXY=proxy-ctl:2375
+      - STOP_TIMEOUT=20
+    volumes:
+      - projects_ctl_data:/data
+      - dg_auth:/auth
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/projects', timeout=5)"]
+      interval: 30s
+      start_period: 30s
+      start_interval: 1s
+    read_only: true
+    cap_drop: [ALL]
+    depends_on: [proxy-ctl]
+    networks: [dg_core, dg_docker_ctl]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dg_core"
+      - "traefik.http.routers.projects-ctl.rule=Host(`proj-ctl.localhost`)"
+      - "traefik.http.routers.projects-ctl.entrypoints=web"
+      - "traefik.http.services.projects-ctl.loadbalancer.server.port=8000"
+
+volumes:
+  projects_ctl_data:
+  dg_auth:
+
+networks:
+  dg_core:
+    name: dg_core
+  dg_docker_ro:
+    name: dg_docker_ro
+    internal: true
+  dg_docker_ctl:
+    name: dg_docker_ctl
+    internal: true
+  web_network:
+    name: web_network
+    external: true

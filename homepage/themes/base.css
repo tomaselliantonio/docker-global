@@ -1,0 +1,77 @@
+body, #__next, #page_wrapper, #inner_wrapper { background: transparent !important; font-family: var(--font, var(--dg-font)) !important; }
+#page_wrapper { color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+#tabs { margin: 0 !important; }
+#myTab { background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0; }
+#myTab li { height: auto !important; width: auto !important; }
+#myTab button { margin: 0 !important; background: transparent !important; color: var(--soft) !important; white-space: nowrap; }
+#myTab button[aria-selected="true"] { color: var(--ink) !important; }
+
+#information-widgets { margin: 0 !important; z-index: auto !important; border: 0 !important; }
+#widgets-wrap { margin: 0 !important; }
+#information-widgets .widget-container { margin: 0 !important; }
+.information-widget-resource { margin: 0 !important; }
+.information-widget-resource .resource-icon { display: none; }
+.information-widget-resource > div { min-width: 0 !important; margin: 0 !important; }
+.information-widget-resource .resource-value, .information-widget-resource > div > div > div { padding: 0 !important; }
+.information-widget-resource > div > div:first-child { gap: 5px !important; justify-content: flex-start !important; color: var(--soft) !important; font-size: 11px !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.information-widget-resource .resource-usage { height: 3px !important; margin-top: 4px !important; background: var(--track) !important; }
+.information-widget-resource .resource-usage > div { height: 3px !important; background: var(--dg-accent) !important; }
+.information-widget-datetime span { color: var(--ink) !important; font-size: 12.5px !important; font-variant-numeric: tabular-nums; }
+
+#dg-actions { display: flex; gap: 2px; }
+#dg-actions > * { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-decoration: none; cursor: pointer; transition: background 0.3s; }
+#dg-actions > *:hover { background: var(--hover); }
+#dg-actions svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#dg-actions span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.information-widget-greeting span { display: block; margin: 0 !important; border-radius: 6px; overflow-wrap: anywhere; }
+
+.information-widget-search > div { margin: 0 !important; }
+.information-widget-search input { width: 100%; border: 0 !important; color: var(--ink) !important; }
+.information-widget-search input::placeholder { color: var(--faint) !important; }
+.information-widget-search input:focus { outline: 2px solid var(--dg-accent) !important; outline-offset: 0; box-shadow: none; }
+.information-widget-search input + div { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); }
+.information-widget-search button { position: static !important; width: 30px; height: 30px; padding: 0 !important; display: grid; place-items: center; background: var(--hover) !important; }
+.information-widget-search button svg { color: var(--ink) !important; }
+
+.services-group, .bookmark-group { padding: 0 !important; }
+.services-group > div, .dg-project > div { min-width: 0; }
+.service-card, .bookmark a { background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.service-card { height: auto !important; margin: 0 !important; padding: 0 !important; }
+.service-group-icon { display: none !important; }
+.services-group > button > svg, .bookmark-group > button > svg { display: none !important; }
+.service-group-name, .bookmark-group-name { color: var(--ink) !important; }
+#page_wrapper .service-name, #page_wrapper .bookmark-name { color: var(--ink) !important; font-weight: 400; }
+#page_wrapper .service-description, #page_wrapper .bookmark-description { color: var(--faint) !important; font-weight: 400 !important; }
+.service-description { display: none; }
+html[data-desc] .service-description { display: block; }
+
+.service-tags { margin: 0 !important; }
+.docker-status { width: 8px; height: 8px; margin: 0 !important; padding: 0 !important; border-radius: 50% !important; background: var(--track) !important; overflow: hidden; }
+.docker-status > div { opacity: 0; }
+.docker-status-running, .docker-status-healthy { background: #30d158 !important; }
+.docker-status-unhealthy, .docker-status-error { background: #ff453a !important; }
+.docker-status-starting { background: #ffd60a !important; }
+
+.proj-strip .kc-txt { display: block; color: var(--soft); font-size: 12px; }
+.proj-strip .kc-btn { position: relative; width: 40px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: var(--track); font-size: 0; cursor: pointer; transition: background 0.35s; }
+.proj-strip .kc-btn::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1); }
+.proj-strip .kc-btn[aria-checked="true"] { background: #30d158; }
+.proj-strip .kc-btn[aria-checked="true"]::after { transform: translateX(16px); }
+.proj-strip .kc-btn:disabled { opacity: 0.55; cursor: default; }
+.proj-strip .kc-btn:focus-visible { outline: 2px solid var(--dg-accent); outline-offset: 2px; }
+.proj-strip .kc-bar { height: 3px; border-radius: 2px; background: var(--track); overflow: hidden; opacity: 0; transition: opacity 0.3s; }
+.proj-strip .kc-bar.go { opacity: 1; }
+.proj-strip .kc-bar i { display: block; width: 0; height: 100%; background: var(--dg-accent); transition: width 0.5s; }
+
+.bookmark a { margin: 0 !important; }
+.bookmark a > div { align-items: center; }
+.bookmark-list { margin: 0 !important; }
+
+#footer { padding: 14px 0 !important; }
+#footer #revalidate { opacity: 0.55; color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation-duration: 0.001s !important; }
+}

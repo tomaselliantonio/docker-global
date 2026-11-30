@@ -1,0 +1,22 @@
+--- a/src/modules/i18n/components/locale-selector.vue
++++ b/src/modules/i18n/components/locale-selector.vue
+@@ -6,6 +6,7 @@
+   de: 'Deutsch',
+   es: 'Español',
+   fr: 'Français',
++  it: 'Italiano',
+   no: 'Norwegian',
+   pt: 'Português',
+   ru: 'Русский',
+--- a/src/plugins/i18n.plugin.ts
++++ b/src/plugins/i18n.plugin.ts
+@@ -5,7 +5,8 @@
+ 
+ const i18n = createI18n({
+   legacy: false,
+-  locale: 'en',
++  locale: 'it',
++  fallbackLocale: 'en',
+   messages,
+ });
+ 

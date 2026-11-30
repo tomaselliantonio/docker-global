@@ -1,0 +1,12 @@
+name: Proposta / Feature request
+description: Un'idea per migliorare docker-global
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Quale problema vuoi risolvere? / What problem?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Soluzione proposta / Proposed solution
