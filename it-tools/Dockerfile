@@ -1,4 +1,4 @@
-FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS build
+FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
 ENV CI=true NPM_CONFIG_LOGLEVEL=warn
 ARG IT_TOOLS_COMMIT=d505845f918e946ec300af7b36efc107e2f66e9e
 RUN apk add --no-cache git && npm install -g pnpm@9.11.0
