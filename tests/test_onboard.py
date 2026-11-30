@@ -36,7 +36,7 @@ class OnboardPreview(unittest.TestCase):
 
     def test_vite(self):
         package = {"scripts": {"dev": "vite"}, "devDependencies": {"vite": "5"}}
-        self.assert_preview({"package.json": json.dumps(package)}, ["--host 0.0.0.0 --port 5173", "npm install"])
+        self.assert_preview({"package.json": json.dumps(package)}, ["--host 0.0.0.0 --port 5173", "npm install --no-package-lock"])
 
     def test_vite_custom_port(self):
         package = {"scripts": {"dev": "vite"}}
@@ -46,17 +46,30 @@ class OnboardPreview(unittest.TestCase):
         package = {"scripts": {"dev": "next dev"}, "dependencies": {"next": "15"}}
         self.assert_preview({"package.json": json.dumps(package), "pnpm-lock.yaml": ""}, ["pnpm run dev -H 0.0.0.0"])
 
+    def test_npm_lockfile_is_respected(self):
+        package = {"scripts": {"dev": "node s.js"}}
+        self.assert_preview({"package.json": json.dumps(package), "package-lock.json": "{}"}, ["npm ci ||"])
+
+    def test_yarn_does_not_rewrite_the_lockfile(self):
+        package = {"scripts": {"dev": "node s.js"}}
+        self.assert_preview({"package.json": json.dumps(package), "yarn.lock": ""},
+                            ["--frozen-lockfile", "--pure-lockfile", "COREPACK_ENABLE_AUTO_PIN=0"])
+
+    def test_php_without_public_folder_hides_private_files(self):
+        self.assert_preview({"index.php": "<?php"}, ["/dg/router.php", "sql|sqlite3?", "http_response_code(404)"])
+
     def test_django(self):
         self.assert_preview({"manage.py": ""}, ["runserver 0.0.0.0:8000"])
 
     def test_php_public_folder(self):
-        self.assert_preview({"public/index.php": "<?php"}, ["-t public"])
+        out = self.assert_preview({"public/index.php": "<?php"}, ["-t public"])
+        self.assertNotIn("router.php", out)
 
     def test_dockerfile(self):
         self.assert_preview({"Dockerfile": "FROM scratch\nEXPOSE 4321\n"}, ["build: .", "server.port=4321"])
 
     def test_static_site_hides_dot_files(self):
-        self.assert_preview({"index.html": "ok"}, ["location ~ /\\.", "return 404"])
+        self.assert_preview({"index.html": "ok"}, ["location ~*", "sql|sqlite3?", "return 404"])
 
     def test_manual_command_escapes_dollar(self):
         out = self.assert_preview({"main.go": ""}, ["go run . $$X"],

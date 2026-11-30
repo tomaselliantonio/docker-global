@@ -424,12 +424,13 @@
       var st = data[slug];
       var busy = st.state === "starting" || st.state === "stopping";
       var running = st.state === "running";
+      var on = running || st.state === "partial";
       var b = s.querySelector(".kc-btn");
-      b.textContent = running ? "Spegni" : st.state === "starting" ? "Avvio…" : st.state === "stopping" ? "Spegnimento…" : st.state === "partial" ? "Accendi tutto" : "Accendi";
+      b.textContent = on ? "Spegni" : st.state === "starting" ? "Avvio…" : st.state === "stopping" ? "Spegnimento…" : "Accendi";
       b.disabled = busy || st.state === "error" || st.state === "missing" || st.state === "";
-      b.classList.toggle("stop", running);
+      b.classList.toggle("stop", on);
       b.setAttribute("role", "switch");
-      b.setAttribute("aria-checked", running || st.state === "starting");
+      b.setAttribute("aria-checked", on || st.state === "starting");
       b.setAttribute("aria-label", "Accendi o spegni " + st.name);
       var word = { running: "ATTIVO", starting: "AVVIO", stopping: "STOP", partial: "PARZIALE", error: "ERRORE", missing: "ASSENTE", stopped: "FERMO" }[st.state] || "…";
       if (b.dataset.word !== word) b.dataset.word = word;
@@ -478,7 +479,7 @@
 
   function onClick(slug) {
     var st = data[slug] || {};
-    var action = st.state === "running" ? "stop" : "start";
+    var action = st.state === "running" || st.state === "partial" ? "stop" : "start";
     var token = getToken();
     if (!token) return;
     data[slug] = { name: st.name, state: action === "stop" ? "stopping" : "starting", progress: 5, stage: "…", seconds: 0 };

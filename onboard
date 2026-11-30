@@ -24,6 +24,17 @@ OVERRIDES = ("compose.override.yaml", "compose.override.yml", "docker-compose.ov
 SOCAT = "alpine/socat:1.8.0.3"
 
 HTTP_PORTS = {80, 443, 3000, 3001, 4000, 4200, 5000, 5173, 8000, 8025, 8080, 8081, 8888, 9000}
+PRIVATE = (r"(/\.(?!well-known(/|$))|~$"
+           r"|\.(sql|sqlite3?|db|log|ini|env|inc|bak|old|orig|swp|dist|pem|key|crt|ya?ml|toml|lock|sh)$"
+           r"|/(composer\.json|auth\.json|package(-lock)?\.json|Dockerfile)$)")
+PHP_ROUTER = r"""<?php
+$path = rtrim(rawurldecode((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)), '. ');
+if (preg_match('#""" + PRIVATE.replace("#", r"\#") + r"""#i', $path)) {
+    http_response_code(404);
+    exit('Non disponibile');
+}
+return false;
+"""
 NOT_WEB = re.compile(r"(^|_|-)(db|mysql|mariadb|postgres|mongo|redis|memcached)($|_|-)", re.I)
 BACKGROUND = re.compile(r"(^|_|-)(php|worker|queue|cron)($|_|-)", re.I)
 ICON = {"nginx": "nginx.png", "mailpit": "mailpit.png", "pma": "phpmyadmin.png", "phpmyadmin": "phpmyadmin.png", "adminer": "adminer.png"}
@@ -95,15 +106,22 @@ def node_recipe(pdir):
     script = next((s for s in ("dev", "start", "serve") if s in scripts), None)
     if not script:
         return None
+    env = {"HOST": "0.0.0.0"}
     if os.path.exists(os.path.join(pdir, "pnpm-lock.yaml")):
-        install, run = "corepack enable && pnpm install", f"pnpm run {script}"
+        install = "corepack enable && (pnpm install --frozen-lockfile || pnpm install --config.lockfile=false)"
+        run = f"pnpm run {script}"
+        env.update({"COREPACK_ENABLE_AUTO_PIN": "0", "npm_config_store_dir": "/app/node_modules/.pnpm-store"})
     elif os.path.exists(os.path.join(pdir, "yarn.lock")):
-        install, run = "corepack enable && yarn install", f"yarn run {script}"
+        install = "corepack enable && (yarn install --frozen-lockfile || yarn install --pure-lockfile)"
+        run = f"yarn run {script}"
+        env["COREPACK_ENABLE_AUTO_PIN"] = "0"
     else:
-        install, run = "npm install", f"npm run {script}"
+        install, run = "npm install --no-package-lock", f"npm run {script}"
+        if any(os.path.exists(os.path.join(pdir, f)) for f in ("package-lock.json", "npm-shrinkwrap.json")):
+            install = f"(npm ci || {install})"
     sep = " " if run.startswith("pnpm") else " -- "
     text = scripts[script]
-    kind, port, extra, env = "Node", 3000, "", {"HOST": "0.0.0.0"}
+    kind, port, extra = "Node", 3000, ""
     if "vite" in text:
         kind, port, extra = "Vite", 5173, "--host 0.0.0.0 --port 5173"
     elif "next" in deps:
@@ -141,11 +159,15 @@ def detect(pdir, a):
         return {"kind": "Django", "image": "python:3.12-slim", "workdir": "/app", "port": 8000,
                 "command": install + "python manage.py runserver 0.0.0.0:8000"}
     if has("index.php") or has("public", "index.php"):
-        public = " -t public" if has("public", "index.php") else ""
+        public = has("public", "index.php")
         return {"kind": "PHP", "image": "php:8.3-cli-alpine", "workdir": "/app", "port": 8000,
-                "command": "php -S 0.0.0.0:8000" + public}
+                "command": "php -S 0.0.0.0:8000 " + ("-t public" if public else "-t /app /dg/router.php"),
+                "config": None if public else ("router", "/dg/router.php", PHP_ROUTER)}
     if has("index.html"):
-        return {"kind": "sito statico", "image": "nginx:stable-alpine", "port": 80, "static": True}
+        server = ("server {\n  listen 80;\n  root /usr/share/nginx/html;\n"
+                  f'  location ~* "{PRIVATE}" {{ return 404; }}\n}}\n')
+        return {"kind": "sito statico", "image": "nginx:stable-alpine", "port": 80, "static": True,
+                "config": ("site", "/etc/nginx/conf.d/default.conf", server)}
     sys.exit(
         "Non riconosco il tipo di progetto. Puoi aggiungerlo comunque:\n"
         '  python onboard <cartella> --image IMMAGINE --command "COMANDO" --port N\n'
@@ -164,12 +186,14 @@ def new_compose(project, group, recipe, port):
     else:
         lines.append(f"    image: {q(recipe['image'])}")
     if recipe.get("static"):
-        lines += ["    volumes:", '      - "./:/usr/share/nginx/html:ro"',
-                  "    configs:", "      - source: site", "        target: /etc/nginx/conf.d/default.conf"]
+        lines += ["    volumes:", '      - "./:/usr/share/nginx/html:ro"']
     elif recipe.get("workdir"):
         w = recipe["workdir"]
         lines += [f"    working_dir: {w}", "    volumes:", f"      - {q('./:' + w)}"]
         lines += [f"      - {q(v)}" for v in recipe.get("keep", [])]
+    config = recipe.get("config")
+    if config:
+        lines += ["    configs:", f"      - source: {config[0]}", f"        target: {config[1]}"]
     if recipe.get("command"):
         lines.append(f"    command: [\"sh\", \"-c\", {q(recipe['command'])}]")
     if recipe.get("env"):
@@ -181,10 +205,9 @@ def new_compose(project, group, recipe, port):
         lines.append("    command: " + json.dumps(recipe["args"]))
     lines += ["    security_opt:", '      - "no-new-privileges:true"', "    networks: [web_network]"]
     lines += labels(project, "app", port, host, project.replace("-", " ").title(), group, "mdi-web")
-    if recipe.get("static"):
-        lines += ["", "configs:", "  site:", "    content: |",
-                  "      server {", "        listen 80;", "        root /usr/share/nginx/html;",
-                  "        location ~ /\\. { return 404; }", "      }"]
+    if config:
+        lines += ["", "configs:", f"  {config[0]}:", "    content: |"]
+        lines += ["      " + line for line in config[2].replace("$", "$$").splitlines()]
     return "\n".join(lines + NETWORKS) + "\n"
 
 

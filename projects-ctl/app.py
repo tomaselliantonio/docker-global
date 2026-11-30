@@ -43,7 +43,8 @@ def find(label):
 
 
 def containers(project):
-    return find(f"com.docker.compose.project={project}")
+    found = find(f"com.docker.compose.project={project}")
+    return [c for c in found if c.get("Labels", {}).get("com.docker.compose.oneoff") != "True"]
 
 
 def projects():
@@ -96,16 +97,23 @@ def wait_for(slug, deps):
         time.sleep(1)
 
 
+def without_finished_jobs(cs):
+    jobs = {name for c in cs for name, condition in dependencies(c).items()
+            if condition == "service_completed_successfully"}
+    return [c for c in cs if not (service_of(c) in jobs and c.get("Status", "").startswith("Exited (0)"))]
+
+
 def is_ready(c):
     st = c.get("Status", "")
     return c.get("State") == "running" and "health: starting" not in st and "unhealthy" not in st
 
 
 def status(slug):
-    cs = containers(slug)
-    total = len(cs)
-    if total == 0:
+    found = containers(slug)
+    if not found:
         return {"state": "missing", "progress": 0, "stage": "Progetto non trovato", "seconds": 0}
+    cs = without_finished_jobs(found)
+    total = len(cs)
     running = sum(1 for c in cs if c.get("State") == "running")
     ready = sum(1 for c in cs if is_ready(c))
     with lock:
@@ -119,9 +127,9 @@ def status(slug):
             op = None
     if op == "stopping":
         done = total - running
-        return {"state": "stopping", "progress": int(done / total * 100), "stage": f"Spegnimento {done}/{total}", "seconds": secs}
+        return {"state": "stopping", "progress": int(done / max(total, 1) * 100), "stage": f"Spegnimento {done}/{total}", "seconds": secs}
     if op == "starting":
-        return {"state": "starting", "progress": max(5, int(ready / total * 100)), "stage": f"{ready}/{total} container pronti", "seconds": secs}
+        return {"state": "starting", "progress": max(5, int(ready / max(total, 1) * 100)), "stage": f"{ready}/{total} container pronti", "seconds": secs}
     if running == 0:
         return {"state": "stopped", "progress": 0, "stage": "Spento", "seconds": 0}
     if ready == total:

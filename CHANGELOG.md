@@ -2,6 +2,19 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i numeri di versione il [versionamento semantico](https://semver.org/lang/it/).
 
+## [Non rilasciato]
+
+Se avevi aggiunto un sito statico, PHP o Node, rilancia `onboard` sulla sua cartella per ricevere le correzioni.
+
+### Sicurezza
+- Siti statici e PHP senza cartella `public` non espongono più file nascosti o riservati, come `.env`, database, log e configurazioni.
+
+### Corretto
+- Un progetto con un lavoro che termina, come una migrazione, risulta acceso e non più acceso in parte.
+- Un progetto acceso in parte si può spegnere dalla homepage.
+- L'interruttore non riavvia i container creati con `docker compose run`.
+- `onboard` non crea né riscrive i file di blocco delle dipendenze nei progetti Node.
+
 ## [1.0.0] - 2026-11-30
 
 Prima versione pubblica.

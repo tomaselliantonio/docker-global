@@ -33,6 +33,41 @@ class StartOrder(unittest.TestCase):
         self.assertEqual(app.dependencies(container("web", "db:service_healthy:false")), {"db": "service_healthy"})
 
 
+def running(service, status="Up 2 minutes", state="running", depends_on="", oneoff="False"):
+    c = container(service, depends_on)
+    c.update(State=state, Status=status)
+    c["Labels"]["com.docker.compose.oneoff"] = oneoff
+    return c
+
+
+class Status(unittest.TestCase):
+    def state(self, found):
+        original = app.find
+        self.addCleanup(lambda: setattr(app, "find", original))
+        app.find = lambda label: found
+        return app.status("lavori")["state"]
+
+    def job(self, status):
+        return [running("web", depends_on="migrate:service_completed_successfully:false"),
+                running("migrate", status, "exited")]
+
+    def test_finished_job_does_not_make_the_project_partial(self):
+        self.assertEqual(self.state(self.job("Exited (0) 1 minute ago")), "running")
+
+    def test_failed_job_makes_the_project_partial(self):
+        self.assertEqual(self.state(self.job("Exited (1) 1 minute ago")), "partial")
+
+    def test_stopped_project_with_job(self):
+        found = self.job("Exited (0) 1 minute ago")
+        found[0].update(State="exited", Status="Exited (0) 1 second ago")
+        self.assertEqual(self.state(found), "stopped")
+
+    def test_one_off_containers_are_ignored(self):
+        extra = running("web", "Exited (0) 1 day ago", "exited", oneoff="True")
+        self.assertEqual(self.state([running("web"), extra]), "running")
+        self.assertEqual(len(app.containers("mio")), 1)
+
+
 class Token(unittest.TestCase):
     def test_created_once_then_reused(self):
         with tempfile.TemporaryDirectory() as folder:

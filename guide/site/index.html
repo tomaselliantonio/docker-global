@@ -111,6 +111,8 @@ docker compose up -d --build --remove-orphans</code></pre>
         <h3>Cosa succede</h3>
         <ul>
           <li>Se manca un file compose, <code>onboard</code> ne crea uno. I tuoi file non vengono sovrascritti.</li>
+          <li>Siti statici e PHP senza cartella <code>public</code> non mostrano file nascosti o riservati, come <code>.env</code>, database, log e file di configurazione.</li>
+          <li>Nei progetti Node i file di blocco delle dipendenze non vengono modificati. Compare una cartella <code>node_modules</code> vuota.</li>
           <li>Il progetto si apre su <code>http://nome.localhost</code> e compare in homepage con il pulsante accendi/spegni.</li>
           <li>Il riconoscimento automatico crea un ambiente di sviluppo di base. Per database ed estensioni scrivi un file compose.</li>
           <li>Il comando di un altro linguaggio deve ascoltare su <code>0.0.0.0</code>.</li>
