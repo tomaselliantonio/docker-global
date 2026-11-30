@@ -12,7 +12,9 @@ Prima versione pubblica.
 - Pulsante accendi/spegni per ogni progetto, rilevato automaticamente e con avvio in ordine di dipendenza.
 - Guida web con generatore del comando e cronologia delle versioni, nello stesso stile della homepage.
 - Nome nel benvenuto impostato al primo avvio e modificabile cliccando sul saluto.
-- Quattro stili, Vetro, Scrivania, Studio e Terminale, con pannello Aspetto: modalità chiara o scura, sei sfondi fotografici o un'immagine propria, colore, opacità, icone, descrizioni e link.
+- Quattro stili, Vetro, Scrivania, Studio e Terminale, con modalità chiara o scura, sei sfondi fotografici o un'immagine propria, colore, opacità, icone, descrizioni e link.
+- Orologio in homepage, che si può nascondere.
+- Pannello Impostazioni con le schede Generale e Aspetto.
 
 ### Sicurezza
 - Accesso a Docker solo tramite proxy con permessi ridotti.

@@ -71,6 +71,13 @@ html[data-ready]:has(.docker-status)::before {
 .dg-two { grid-template-columns: repeat(2, 1fr); }
 #dg-panel [hidden] { display: none !important; }
 html[data-nolinks] #bookmarks { display: none !important; }
+#dg-clock { display: block; font-variant-numeric: tabular-nums; }
+html[data-noclock] #dg-clock, html[data-noclock] .information-widget-datetime { display: none !important; }
+
+.dg-tabs { display: flex; gap: 4px; margin-top: 14px; padding: 3px; border-radius: var(--dg-radius); background: var(--dg-hover); }
+#dg-panel .dg-tabs button { flex: 1; padding: 6px 4px; border-radius: var(--dg-radius); font-size: 13px; }
+#dg-panel .dg-tabs button[aria-selected="true"] { background: var(--dg-surface); font-weight: 600; }
+#dg-panel button.dg-file { width: 100%; margin: 0; padding: 9px; background: var(--dg-hover); font-size: 13px; }
 #dg-panel .dg-choice { font-size: 12px; text-align: center; }
 .dg-choice i { display: block; height: 56px; margin-bottom: 6px; border-radius: var(--dg-radius); background-size: cover; background-position: center; box-shadow: 0 0 0 1px var(--dg-line); }
 .dg-choice[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--dg-surface), 0 0 0 4px var(--dg-accent); }

@@ -9,13 +9,15 @@
   var COLORS = { "#0a84ff": "Blu", "#30b0a0": "Turchese", "#32a852": "Verde", "#f5a623": "Ambra", "#ff6b3d": "Arancio", "#ff375f": "Rosa", "#8e8e93": "Grigio" };
   var PHOSPHORS = { verde: "#4be38a", ambra: "#ffb454", bianco: "#dfe4dc", ciano: "#5fd7e6" };
   var PHOSPHOR_NAMES = { verde: "Verde", ambra: "Ambra", bianco: "Bianco", ciano: "Ciano" };
-  var DEFAULTS = { theme: "vetro", mode: "dark", wall: "lago", accent: "#0a84ff", term: "verde", frost: 42, colored: true, descr: false, links: true };
+  var DEFAULTS = { theme: "vetro", mode: "dark", wall: "lago", accent: "#0a84ff", term: "verde", frost: 42, colored: true, descr: false, links: true, clock: true };
+  var TABS = { generale: "Generale", aspetto: "Aspetto" };
   var ICONS = {
     guide: "M12 6.5C10 5 7 4.7 4 5.3v13c3-.6 6-.3 8 1.2 2-1.5 5-1.8 8-1.2v-13c-3-.6-6-.3-8 1.2Zm0 0v13",
     look: "M4 7h9m5 0h2M4 17h2m5 0h9M13 7a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 0 0-4.4 0ZM6.6 17a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 0 0-4.4 0Z"
   };
   var prefs = load();
   var panel = null;
+  var page = null;
   var customUrl = null;
 
   function has(list, key) { return Object.prototype.hasOwnProperty.call(list, key); }
@@ -33,7 +35,8 @@
       frost: frost >= 15 && frost <= 85 ? frost : DEFAULTS.frost,
       colored: saved.colored !== false,
       descr: saved.descr === true,
-      links: saved.links !== false
+      links: saved.links !== false,
+      clock: saved.clock !== false
     };
   }
 
@@ -103,6 +106,7 @@
     root.toggleAttribute("data-mono", !prefs.colored);
     root.toggleAttribute("data-desc", prefs.descr);
     root.toggleAttribute("data-nolinks", !prefs.links);
+    root.toggleAttribute("data-noclock", !prefs.clock);
     root.style.setProperty("--dg-accent", prefs.theme === "terminale" ? PHOSPHORS[prefs.term] : prefs.accent);
     root.style.setProperty("--dg-frost", prefs.frost / 100);
 
@@ -132,8 +136,29 @@
   function section(title, themes) {
     var box = el("div", themes ? { "data-for": themes } : {});
     box.appendChild(el("h3", {}, title));
-    panel.appendChild(box);
+    page.appendChild(box);
     return box;
+  }
+
+  function newPage(id) {
+    page = el("div", { id: "dg-page-" + id, "class": "dg-page", role: "tabpanel" });
+    panel.appendChild(page);
+    return page;
+  }
+
+  function show(id) {
+    Array.prototype.forEach.call(panel.querySelectorAll("[role=tab]"), function (b) {
+      b.setAttribute("aria-selected", b.dataset.page === id);
+    });
+    Array.prototype.forEach.call(panel.querySelectorAll(".dg-page"), function (p) {
+      p.hidden = p.id !== "dg-page-" + id;
+    });
+  }
+
+  function action(label, run) {
+    var button = el("button", { type: "button", "class": "dg-file" }, label);
+    button.addEventListener("click", function () { run(button); });
+    return button;
   }
 
   function choices(box, key, list, preview, className) {
@@ -166,14 +191,35 @@
   }
 
   function build() {
-    panel = el("aside", { id: "dg-panel", "aria-label": "Aspetto" });
+    panel = el("aside", { id: "dg-panel", "aria-label": "Impostazioni" });
     var header = el("header");
-    header.appendChild(el("h2", {}, "Aspetto"));
+    header.appendChild(el("h2", {}, "Impostazioni"));
     var close = el("button", { type: "button", "class": "dg-close", "aria-label": "Chiudi" }, "×");
     close.addEventListener("click", function () { toggle(false); });
     header.appendChild(close);
     panel.appendChild(header);
 
+    var tabs = el("nav", { "class": "dg-tabs", role: "tablist" });
+    Object.keys(TABS).forEach(function (id) {
+      var button = el("button", { type: "button", role: "tab", "data-page": id }, TABS[id]);
+      button.addEventListener("click", function () { show(id); });
+      tabs.appendChild(button);
+    });
+    panel.appendChild(tabs);
+
+    newPage("generale");
+    var who = section("Il tuo nome");
+    who.appendChild(action("Cambia nome nel saluto", function () {
+      toggle(false);
+      document.dispatchEvent(new Event("dg-name"));
+    }));
+    var access = section("Codice di accesso");
+    access.appendChild(action("Dimentica il codice salvato", function (button) {
+      localStorage.removeItem("dg-projects-token");
+      button.textContent = "Codice dimenticato";
+    }));
+
+    newPage("aspetto");
     var samples = {
       vetro: "url(/wallpapers/lago-mini.webp) center / cover",
       scrivania: "linear-gradient(#0000 68%, #ffffffb3 68% 84%, #0000 84%) center / 70% 100% no-repeat, url(/wallpapers/dune-mini.webp) center / cover",
@@ -220,6 +266,7 @@
     var view = section("Visualizzazione");
     option(view, "colored", "Icone colorate", "vetro scrivania studio");
     option(view, "descr", "Descrizioni");
+    option(view, "clock", "Orologio");
     option(view, "links", "Link");
 
     panel.addEventListener("keydown", function (e) {
@@ -227,6 +274,7 @@
       e.stopPropagation();
     });
     document.body.appendChild(panel);
+    show("aspetto");
     sync();
   }
 
@@ -275,9 +323,9 @@
     var guide = el("a", { id: "dg-guide", href: "/guida/", title: "Guida" });
     guide.appendChild(icon(ICONS.guide));
     guide.appendChild(el("span", {}, "Guida"));
-    var look = el("button", { id: "dg-look", type: "button", title: "Aspetto", "aria-expanded": "false" });
+    var look = el("button", { id: "dg-look", type: "button", title: "Impostazioni", "aria-expanded": "false" });
     look.appendChild(icon(ICONS.look));
-    look.appendChild(el("span", {}, "Aspetto"));
+    look.appendChild(el("span", {}, "Impostazioni"));
     look.addEventListener("click", function () { toggle(); });
     box.appendChild(guide);
     box.appendChild(look);
@@ -300,6 +348,7 @@
   var NAMES = "dg-projects";
   var data = remembered();
   var inflight = false;
+  var timer = null;
   var KEY = "dg-projects-token";
   var HELP = "Codice di accesso per accendere e spegnere i progetti.\n" +
     "Lo trovi lanciando nella cartella docker-global:\n\n" +
@@ -399,6 +448,7 @@
   function poll() {
     if (inflight) return;
     inflight = true;
+    clearTimeout(timer);
     fetch(API + "/api/projects", { cache: "no-store" })
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
@@ -411,8 +461,19 @@
       .then(function () {
         inflight = false;
         render();
-        setTimeout(poll, busyAny() ? 700 : 3000);
+        timer = setTimeout(poll, busyAny() ? 700 : 3000);
       });
+  }
+
+  function send(path, token) {
+    return fetch(API + path, { method: "POST", headers: { "X-Projects-Token": token } })
+      .then(function (r) {
+        if (r.status === 401) {
+          localStorage.removeItem(KEY);
+          window.alert("Codice errato. Premi di nuovo il pulsante per riprovare.");
+        }
+      })
+      .then(poll);
   }
 
   function onClick(slug) {
@@ -422,14 +483,7 @@
     if (!token) return;
     data[slug] = { name: st.name, state: action === "stop" ? "stopping" : "starting", progress: 5, stage: "…", seconds: 0 };
     render();
-    fetch(API + "/api/projects/" + slug + "/" + action, { method: "POST", headers: { "X-Projects-Token": token } })
-      .then(function (r) {
-        if (r.status === 401) {
-          localStorage.removeItem(KEY);
-          window.alert("Codice errato. Premi di nuovo il pulsante per riprovare.");
-        }
-      })
-      .then(poll);
+    send("/api/projects/" + slug + "/" + action, token);
   }
 
   setInterval(render, 1500);
@@ -465,7 +519,22 @@
     date = date.charAt(0).toUpperCase() + date.slice(1);
     if (span.dataset.date !== date) span.dataset.date = date;
     if (span.firstChild.nodeValue !== text) span.firstChild.nodeValue = text;
+    showClock(span, now);
     if (name === null && !dialog) ask();
+  }
+
+  function showClock(span, now) {
+    var clock = document.getElementById("dg-clock");
+    if (!clock) {
+      clock = document.createElement("time");
+      clock.id = "dg-clock";
+      span.parentElement.insertBefore(clock, span);
+    }
+    var time = now.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+    if (clock.textContent !== time) {
+      clock.textContent = time;
+      clock.setAttribute("datetime", time);
+    }
   }
 
   function ask() {
@@ -516,6 +585,7 @@
 
   new MutationObserver(apply).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   document.addEventListener("dg-look", apply);
-  setInterval(apply, 60000);
+  document.addEventListener("dg-name", function () { if (!dialog) ask(); });
+  setInterval(apply, 1000);
   apply();
 })();

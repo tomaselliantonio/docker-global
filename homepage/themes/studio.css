@@ -137,3 +137,8 @@ html[data-mono] .bookmark-icon > div { filter: grayscale(1); }
   #dg-actions span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   #information-widgets { padding-top: 76px !important; }
 }
+
+#information-widgets #widgets-wrap { position: relative; }
+#dg-clock { position: absolute; top: 0; right: 0; color: var(--ink); font: 300 46px/1.15 var(--dg-font); letter-spacing: -0.03em; }
+.information-widget-greeting { position: static !important; width: 100%; }
+@media (max-width: 600px) { #dg-clock { position: static; font-size: 38px; } }

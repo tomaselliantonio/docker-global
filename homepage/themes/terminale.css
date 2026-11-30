@@ -123,3 +123,5 @@ html[data-theme="terminale"], html[data-theme="terminale"] body { background-col
   #information-widgets { padding-top: 104px !important; }
   .services-group:not(.dg-project) .service-title { padding-right: 74px; }
 }
+
+#dg-clock { color: var(--dg-accent); font: 700 clamp(44px, 7vw, 76px)/1.15 var(--font); letter-spacing: -0.02em; }

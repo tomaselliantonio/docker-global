@@ -92,7 +92,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 #dg-actions svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 #dg-actions span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-#information-widgets { margin: 0 !important; padding: clamp(100px, 15vh, 150px) 0 0 !important; z-index: auto !important; }
+#information-widgets { margin: 0 !important; padding: clamp(86px, 11vh, 118px) 0 0 !important; z-index: auto !important; }
 #widgets-wrap { flex-direction: column !important; align-items: center !important; }
 .information-widget-greeting { margin: 0 !important; align-self: center !important; text-align: center; }
 
@@ -281,3 +281,6 @@ html[data-mono] .bookmark-icon > div { filter: grayscale(1); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+#dg-clock { color: #fff; font: 200 clamp(72px, 10vw, 128px)/1 -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -0.03em; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35); }
+html:not([data-noclock]) .information-widget-greeting span { font-size: clamp(26px, 3.4vw, 38px) !important; }

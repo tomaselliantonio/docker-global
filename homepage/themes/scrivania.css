@@ -216,3 +216,5 @@ html[data-mono] .bookmark-icon > div { filter: grayscale(1); }
 @media (prefers-reduced-transparency: reduce) {
   html[data-theme="scrivania"] { --glass: rgba(var(--tint), 0.94); --window: rgba(var(--tint), 0.96); }
 }
+
+#dg-clock { display: none; }
