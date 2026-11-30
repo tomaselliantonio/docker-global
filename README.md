@@ -4,6 +4,14 @@
 
 A local dashboard for your everyday tools and your own projects, reachable only from your computer: IT-Tools, Excalidraw, Stirling PDF, and a start/stop button for each project you add. The look is customizable from the dashboard (four themes, light and dark mode, wallpapers). The interface and the built-in guide are currently in Italian.
 
+![The dashboard with the Vetro theme](docs/screenshots/vetro.jpg)
+
+| Scrivania | Studio | Terminale |
+|---|---|---|
+| ![Scrivania](docs/screenshots/scrivania.jpg) | ![Studio](docs/screenshots/studio.jpg) | ![Terminale](docs/screenshots/terminale.jpg) |
+
+Four themes: Vetro (above), Scrivania, Studio and Terminale.
+
 ## Requirements
 
 - Docker with Compose v2 (Docker Desktop on Windows and macOS)

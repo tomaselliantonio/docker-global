@@ -4,6 +4,14 @@
 
 Una homepage locale con gli strumenti di tutti i giorni e i tuoi progetti, raggiungibile solo dal tuo computer: IT-Tools, Excalidraw, Stirling PDF e un pulsante accendi/spegni per ogni progetto che aggiungi. L'aspetto si personalizza dalla homepage: quattro stili, modalità chiara e scura, sfondi.
 
+![La homepage con il tema Vetro](docs/screenshots/vetro.jpg)
+
+| Scrivania | Studio | Terminale |
+|---|---|---|
+| ![Scrivania](docs/screenshots/scrivania.jpg) | ![Studio](docs/screenshots/studio.jpg) | ![Terminale](docs/screenshots/terminale.jpg) |
+
+Quattro temi: Vetro (qui sopra), Scrivania, Studio e Terminale.
+
 ## Cosa serve
 
 - Docker con Compose v2 (Docker Desktop su Windows e macOS)
