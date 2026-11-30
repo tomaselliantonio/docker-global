@@ -2,7 +2,7 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i numeri di versione il [versionamento semantico](https://semver.org/lang/it/).
 
-## [Non rilasciato]
+## [1.0.1] - 2026-11-30
 
 Se avevi aggiunto un sito statico, PHP o Node, rilancia `onboard` sulla sua cartella per ricevere le correzioni.
 
