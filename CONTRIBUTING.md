@@ -1,6 +1,6 @@
 # Contributing
 
-Issues and pull requests are welcome, in English or Italian. For security problems follow [SECURITY.md](SECURITY.md).
+Issues and pull requests are welcome, in English or Italian. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). For security problems follow [SECURITY.md](SECURITY.md).
 
 ## Layout
 
