@@ -2,7 +2,7 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i numeri di versione il [versionamento semantico](https://semver.org/lang/it/).
 
-## [Non rilasciato]
+## [1.1.0] - 2026-12-11
 
 Dopo l'aggiornamento esegui `docker compose up -d`.
 
