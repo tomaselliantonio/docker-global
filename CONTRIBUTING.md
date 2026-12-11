@@ -7,6 +7,7 @@ Issues and pull requests are welcome, in English or Italian. Everyone taking par
 | Folder | Content |
 |---|---|
 | `homepage/` | dashboard configuration, themes, wallpapers and fonts |
+| `homepage/widgets/` | dashboard widgets: layout, board, drag and drop, one file per widget in `types/` |
 | `guide/` | web guide served at `/guida/` |
 | `it-tools/` | build of IT-Tools with the Italian translation |
 | `projects-ctl/` | start/stop service |
@@ -35,6 +36,10 @@ With docker-global running, also run the full tests: `python tests/e2e.py`.
 ## Themes and wallpapers
 
 `homepage/config/custom.css` and `custom.js` hold what every theme shares; each theme is a file in `homepage/themes/`, and `base.css` there is the common base of Scrivania, Studio and Terminale. A new theme also needs `guide/site/<name>.css` and an entry in `custom.js` and `guide/site/look.js` (a test checks that they match). Themes rely on Homepage markup, so check all of them after updating Homepage. Only add wallpapers you may redistribute (public domain or CC0), as WebP with a `-mini` thumbnail, and list them in [THIRD-PARTY.md](THIRD-PARTY.md).
+
+## Widgets
+
+Each file in `homepage/widgets/types/` calls `DG.register` with a name, a description, an icon, the allowed sizes (`s`, `m`, `l`) and a `mount` function. Keep what the widget stores in `ctx.data` and call `ctx.save()`. Add the file to the list at the end of `homepage/config/custom.js` and run `docker compose restart homepage`: Homepage serves new files only after a restart. Colors come from the `--dg-*` variables of the active theme, so check all four themes.
 
 ## Releasing a version
 

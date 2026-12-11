@@ -2,6 +2,20 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i numeri di versione il [versionamento semantico](https://semver.org/lang/it/).
 
+## [Non rilasciato]
+
+Dopo l'aggiornamento esegui `docker compose up -d`.
+
+### Aggiunto
+- Widget in homepage: Timer focus, Cose da fare, Nota rapida, Conto alla rovescia, I miei progetti, Calendario, Orario lezioni, Link preferiti e Orologi dal mondo.
+- Pulsante **Modifica widget** (la penna): trascina i widget dove vuoi negli spazi liberi, cambiane la dimensione o toglili.
+
+### Corretto
+- Le icone di GitHub ed Excalidraw non risultano più rotte.
+- Nel tema Studio, nelle finestre strette, i pulsanti in alto non coprono più l'orologio.
+- Nel tema Studio un nome lungo non finisce più sotto l'orologio.
+- Nel tema Scrivania, sugli schermi molto stretti, i pulsanti in alto non coprono le schede (la data in alto viene nascosta).
+
 ## [1.0.1] - 2026-11-30
 
 Se avevi aggiunto un sito statico, PHP o Node, rilancia `onboard` sulla sua cartella per ricevere le correzioni.

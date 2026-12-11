@@ -487,6 +487,7 @@
     send("/api/projects/" + slug + "/" + action, token);
   }
 
+  window.dgProjects = { all: function () { return data; }, toggle: onClick };
   setInterval(render, 1500);
   document.addEventListener("dg-look", render);
   new MutationObserver(function () { if (pending()) render(); })
@@ -589,4 +590,19 @@
   document.addEventListener("dg-name", function () { if (!dialog) ask(); });
   setInterval(apply, 1000);
   apply();
+})();
+
+(function () {
+  var FILES = ["layout", "board", "types/timer", "types/todo", "types/note", "types/countdown", "types/projects", "types/calendar", "types/schedule", "types/links", "types/worldclock", "edit"];
+  var style = document.createElement("link");
+  style.rel = "stylesheet";
+  style.href = "/widgets/widgets.css";
+  document.head.appendChild(style);
+  FILES.forEach(function (name) {
+    var script = document.createElement("script");
+    script.src = "/widgets/" + name + ".js";
+    script.async = false;
+    if (name === "edit") script.onload = function () { window.DG.start(); };
+    document.head.appendChild(script);
+  });
 })();

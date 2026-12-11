@@ -6,7 +6,7 @@
     - GitHub:
         - abbr: GH
           href: https://github.com/
-          icon: github.png
+          icon: "si-github-#181717"
     - Docker Hub:
         - abbr: DH
           href: https://hub.docker.com/

@@ -2,7 +2,7 @@
 
 **English** · [Italiano](README.it.md)
 
-A local dashboard for your everyday tools and your own projects, reachable only from your computer: IT-Tools, Excalidraw, Stirling PDF, and a start/stop button for each project you add. The look is customizable from the dashboard (four themes, light and dark mode, wallpapers). The interface and the built-in guide are currently in Italian.
+A local dashboard for your everyday tools and your own projects, reachable only from your computer: IT-Tools, Excalidraw, Stirling PDF, and a start/stop button for each project you add. Drag widgets onto the home page: focus timer, to-do list, notes, countdown, calendar, class schedule, favourite links, world clocks and your projects. The look is customizable from the dashboard (four themes, light and dark mode, wallpapers). The interface and the built-in guide are currently in Italian.
 
 ![The dashboard with the Vetro theme](docs/screenshots/vetro.jpg)
 
@@ -11,6 +11,10 @@ A local dashboard for your everyday tools and your own projects, reachable only 
 | ![Scrivania](docs/screenshots/scrivania.jpg) | ![Studio](docs/screenshots/studio.jpg) | ![Terminale](docs/screenshots/terminale.jpg) |
 
 Four themes: Vetro (above), Scrivania, Studio and Terminale.
+
+Widgets can be dragged onto the home page:
+
+![The dashboard with some widgets](docs/screenshots/widget.jpg)
 
 ## Requirements
 

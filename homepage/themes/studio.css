@@ -131,7 +131,7 @@ html[data-mono] .bookmark-icon > div { filter: grayscale(1); }
   #tabs { position: absolute; top: 9px; width: auto; }
   #myTab { flex-direction: row !important; }
   #myTab button[aria-selected="true"] { box-shadow: none !important; }
-  #widgets-wrap > .widget-container:not(.information-widget-greeting) { position: absolute; top: 8px; bottom: auto; left: auto; right: 8px; width: auto; }
+  #widgets-wrap > .widget-container:not(.information-widget-greeting) { position: absolute; top: -68px; bottom: auto; left: auto; right: 8px; width: auto; }
   .information-widget-resource { display: none !important; }
   #dg-actions { flex-direction: row; margin: 0; padding: 0; border: 0; }
   #dg-actions span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
@@ -142,3 +142,4 @@ html[data-mono] .bookmark-icon > div { filter: grayscale(1); }
 #dg-clock { position: absolute; top: 0; right: 0; color: var(--ink); font: 300 46px/1.15 var(--dg-font); letter-spacing: -0.03em; }
 .information-widget-greeting { position: static !important; width: 100%; }
 @media (max-width: 600px) { #dg-clock { position: static; font-size: 38px; } }
+@media (min-width: 601px) { html[data-theme="studio"]:not([data-noclock]) .information-widget-greeting span { padding-right: 150px !important; } }

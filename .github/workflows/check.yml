@@ -19,6 +19,7 @@ jobs:
         run: |
           python3 -m py_compile onboard projects-ctl/app.py scripts/release_notes.py tests/*.py
           node --check homepage/config/custom.js
+          for f in homepage/widgets/*.js homepage/widgets/types/*.js; do node --check "$f"; done
           node --check guide/site/app.js
           node --check guide/site/look.js
       - name: Sfondi elencati in THIRD-PARTY.md

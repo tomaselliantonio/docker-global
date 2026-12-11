@@ -88,6 +88,7 @@ services:
       - ./homepage/config:/app/config
       - ./homepage/fonts:/app/public/fonts:ro
       - ./homepage/themes:/app/public/themes:ro
+      - ./homepage/widgets:/app/public/widgets:ro
       - ./homepage/wallpapers:/app/public/wallpapers:ro
     depends_on: [proxy-ro]
     networks: [dg_core, dg_docker_ro]
@@ -133,7 +134,7 @@ services:
       - "traefik.http.services.excalidraw.loadbalancer.server.port=80"
       - "homepage.group=Strumenti"
       - "homepage.name=Excalidraw"
-      - "homepage.icon=excalidraw.png"
+      - "homepage.icon=si-excalidraw-#6965DB"
       - "homepage.href=http://draw.localhost/"
       - "homepage.description=Lavagna e diagrammi a mano libera"
 

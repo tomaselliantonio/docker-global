@@ -218,3 +218,8 @@ html[data-mono] .bookmark-icon > div { filter: grayscale(1); }
 }
 
 #dg-clock { display: none; }
+
+@media (max-width: 420px) {
+  .information-widget-datetime { display: none !important; }
+  #widgets-wrap > .widget-container:not(.information-widget-greeting) { right: 8px; }
+}
