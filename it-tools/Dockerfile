@@ -10,7 +10,7 @@ COPY italiano.patch it.yml /tmp/
 RUN git apply /tmp/italiano.patch && cp /tmp/it.yml locales/it.yml
 RUN pnpm install --frozen-lockfile && pnpm build
 
-FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+FROM nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY --from=build /app/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/LICENSE /usr/share/nginx/html/LICENSE.txt
