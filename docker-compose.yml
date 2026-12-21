@@ -140,7 +140,7 @@ services:
 
   stirling-pdf:
     <<: *hardening
-    image: stirlingtools/stirling-pdf:3.5.0-ultra-lite@sha256:352d0e8cbaca82ac59989875456935a33a554882f15466b5d6f93142ff9b0043
+    image: stirlingtools/stirling-pdf:3.6.2-ultra-lite@sha256:bbd448b485387534afe34c33089c618472c1730f14dcc84cb991fe7d3ef3f873
     container_name: stirling-pdf
     networks: [dg_core]
     labels:
