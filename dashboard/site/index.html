@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker Global</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a84ff'/%3E%3Cpath d='M7 17h4v4H7zM13 17h4v4h-4zM19 17h4v4h-4zM13 11h4v4h-4z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/widgets/widgets.css">
+<script src="/widgets/layout.js" defer></script>
+<script src="/widgets/board.js" defer></script>
+<script src="/widgets/types/timer.js" defer></script>
+<script src="/widgets/types/todo.js" defer></script>
+<script src="/widgets/types/note.js" defer></script>
+<script src="/widgets/types/countdown.js" defer></script>
+<script src="/widgets/types/calendar.js" defer></script>
+<script src="/widgets/types/schedule.js" defer></script>
+<script src="/widgets/types/links.js" defer></script>
+<script src="/widgets/types/worldclock.js" defer></script>
+<script src="/widgets/edit.js" defer></script>
+<script src="/js/core.js" defer></script>
+<script src="/js/look.js" defer></script>
+<script src="/js/projects.js" defer></script>
+<script src="/js/events.js" defer></script>
+<script src="/js/home.js" defer></script>
+<script src="/js/agenda.js" defer></script>
+<script src="/js/motion.js" defer></script>
+<script src="/js/shell.js" defer></script>
+</head>
+<body data-page="home">
+<img id="wall" alt="">
+<header id="topbar">
+  <div></div>
+  <nav id="tabs" aria-label="Sezioni"></nav>
+  <div id="tools-right" class="bar-side"></div>
+</header>
+<nav id="dock" class="glass" aria-label="Strumenti rapidi"></nav>
+<main>
+  <section id="view-home" class="view">
+    <div class="view-head">
+      <div><h1 id="hello"></h1><p id="today"></p></div>
+    </div>
+    <div class="home-grid">
+      <div id="home-projects" class="panel glass"></div>
+      <div id="agenda" class="panel glass"></div>
+    </div>
+    <div class="row between widgets-head"><h2>I miei widget</h2><div id="dg-actions"></div></div>
+    <div id="board-slot"></div>
+  </section>
+  <section id="view-projects" class="view" hidden></section>
+  <section id="view-tools" class="view" hidden></section>
+  <section id="view-agenda" class="view" hidden></section>
+  <section id="view-settings" class="view" hidden></section>
+</main>
+</body>
+</html>

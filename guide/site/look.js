@@ -1,30 +1,25 @@
 (function () {
   "use strict";
 
-  var KEY = "dg-look";
-  var THEMES = ["vetro", "scrivania", "studio", "terminale"];
-  var PHOTO = ["vetro", "scrivania"];
-  var PHOSPHORS = { verde: "#4be38a", ambra: "#ffb454", bianco: "#dfe4dc", ciano: "#5fd7e6" };
-  var WALLS = ["lago", "dune", "notte", "aurora", "sabbia", "deserto"];
+  var KEY = "dg-glass";
+  var WALLS = ["salotto", "lago", "dune", "notte", "aurora", "sabbia", "deserto"];
   var COLORS = ["#0a84ff", "#30b0a0", "#32a852", "#f5a623", "#ff6b3d", "#ff375f", "#8e8e93"];
-  var root = document.documentElement;
-  var system = window.matchMedia("(prefers-color-scheme: dark)");
   var custom = null;
 
   function load() {
     var saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
-    var frost = Number(saved.frost);
-    var theme = THEMES.indexOf(saved.theme) >= 0 ? saved.theme : "vetro";
-    var light = saved.mode === "light" || (saved.mode === "auto" && !system.matches);
-    var term = Object.prototype.hasOwnProperty.call(PHOSPHORS, saved.term) ? saved.term : "verde";
-    var accent = COLORS.indexOf(saved.accent) >= 0 ? saved.accent : "#0a84ff";
+    var number = function (value, low, high, fallback) {
+      return typeof value === "number" && value >= low && value <= high ? value : fallback;
+    };
     return {
-      theme: theme,
-      mode: light && theme !== "terminale" ? "light" : "dark",
-      wall: saved.wall === "custom" || WALLS.indexOf(saved.wall) >= 0 ? saved.wall : "lago",
-      accent: theme === "terminale" ? PHOSPHORS[term] : accent,
-      frost: frost >= 15 && frost <= 85 ? frost : 42
+      wall: saved.wall === "custom" || WALLS.indexOf(saved.wall) >= 0 ? saved.wall : "salotto",
+      accent: COLORS.indexOf(saved.accent) >= 0 ? saved.accent : "#0a84ff",
+      blur: number(saved.blur, 0, 60, 34),
+      tint: number(saved.tint, 5, 70, 14),
+      dim: number(saved.dim, 0, 70, 10),
+      zoom: number(saved.zoom, 80, 125, 100),
+      calm: saved.calm === true
     };
   }
 
@@ -44,42 +39,33 @@
   }
 
   function wallpaper(prefs) {
-    var img = document.getElementById("dg-wall");
-    if (!document.body) return;
-    if (PHOTO.indexOf(prefs.theme) < 0) {
-      if (img) img.remove();
-      return;
-    }
-    if (!img) {
-      img = document.createElement("img");
-      img.id = "dg-wall";
-      img.alt = "";
-      document.body.insertBefore(img, document.body.firstChild);
-    }
+    var img = document.getElementById("wall");
+    if (!img) return;
     var show = function (src) { if (img.getAttribute("src") !== src) img.setAttribute("src", src); };
-    var included = function (name) { show("/wallpapers/" + name + ".webp?v=2"); };
+    var included = function (name) { show("/wallpapers/" + name + ".webp"); };
     if (prefs.wall !== "custom") return included(prefs.wall);
     customImage().then(function (blob) {
       if (custom) URL.revokeObjectURL(custom);
       custom = URL.createObjectURL(blob);
       show(custom);
-    }).catch(function () { included("lago"); });
+    }).catch(function () { included("salotto"); });
   }
 
   function apply() {
     var prefs = load();
-    root.dataset.theme = prefs.theme;
-    root.dataset.mode = prefs.mode;
+    var root = document.documentElement;
+    var auto = window.innerWidth > 900 ? Math.min(window.innerWidth / 1600, window.innerHeight / 900) : 1;
     root.style.setProperty("--dg-accent", prefs.accent);
-    root.style.setProperty("--dg-frost", prefs.frost / 100);
-    var link = document.getElementById("dg-theme");
-    var href = prefs.theme + ".css";
-    if (link.getAttribute("href") !== href) link.setAttribute("href", href);
+    root.style.setProperty("--blur", prefs.blur + "px");
+    root.style.setProperty("--tint", prefs.tint + "%");
+    root.style.setProperty("--dim", prefs.dim / 100);
+    root.style.setProperty("--zoom", Math.min(1.5, Math.max(0.8, auto)) * prefs.zoom / 100);
+    root.toggleAttribute("data-calm", prefs.calm);
     wallpaper(prefs);
   }
 
   apply();
   document.addEventListener("DOMContentLoaded", apply);
-  system.addEventListener("change", apply);
+  window.addEventListener("resize", apply);
   window.addEventListener("storage", function (e) { if (e.key === KEY || e.key === null) apply(); });
 })();

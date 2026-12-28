@@ -2,19 +2,13 @@
 
 **English** · [Italiano](README.it.md)
 
-A local dashboard for your everyday tools and your own projects, reachable only from your computer: IT-Tools, Excalidraw, Stirling PDF, and a start/stop button for each project you add. Drag widgets onto the home page: focus timer, to-do list, notes, countdown, calendar, class schedule, favourite links, world clocks and your projects. The look is customizable from the dashboard (four themes, light and dark mode, wallpapers). The interface and the built-in guide are currently in Italian.
+A local dashboard for your everyday tools and your own projects, reachable only from your computer: IT-Tools, Excalidraw, Stirling PDF, and a start/stop switch for each project you add. Glass interface with project cards, a command palette (`Ctrl+K`), notifications, a schedule with your events and draggable widgets (focus timer, to-do list, notes, countdown, calendar, class schedule, favourite links, world clocks). Wallpaper, color, blur and zoom are adjustable. The interface and the built-in guide are currently in Italian.
 
-![The dashboard with the Vetro theme](docs/screenshots/vetro.jpg)
+![Home](docs/screenshots/home.jpg)
 
-| Scrivania | Studio | Terminale |
-|---|---|---|
-| ![Scrivania](docs/screenshots/scrivania.jpg) | ![Studio](docs/screenshots/studio.jpg) | ![Terminale](docs/screenshots/terminale.jpg) |
+![Projects](docs/screenshots/progetti.jpg)
 
-Four themes: Vetro (above), Scrivania, Studio and Terminale.
-
-Widgets can be dragged onto the home page:
-
-![The dashboard with some widgets](docs/screenshots/widget.jpg)
+![Widgets](docs/screenshots/widget.jpg)
 
 ## Requirements
 
@@ -57,8 +51,7 @@ The first run takes a few minutes. Then open:
 - The dashboard has no login. **Never expose port 80 to a network.**
 - A container can still reach the pages through your computer (for example with `host.docker.internal`): it can see the dashboard and the project list, but cannot start or stop anything without the code.
 - Projects on `web_network` can see each other.
-- Traefik and the dashboard can read container details, including environment variables.
-- Icons are downloaded from the internet.
+- Traefik can read container details, including environment variables.
 - Only run projects you trust.
 
 ## More

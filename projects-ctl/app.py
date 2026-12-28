@@ -137,6 +137,41 @@ def status(slug):
     return {"state": "partial", "progress": int(ready / total * 100), "stage": f"{running}/{total} attivi", "seconds": 0}
 
 
+def everything():
+    code, data = docker("GET", "/containers/json?all=1")
+    return data if code == 200 and data else []
+
+
+def web_service(c):
+    labels = c.get("Labels", {})
+    href = labels.get("homepage.href", "")
+    if not href.startswith(("http://", "https://")):
+        return None
+    return {"name": labels.get("homepage.name") or service_of(c), "href": href,
+            "group": labels.get("homepage.group", ""), "description": labels.get("homepage.description", ""),
+            "running": c.get("State") == "running"}
+
+
+def catalog():
+    managed = projects()
+    services = {slug: [] for slug in managed}
+    tools = []
+    for c in everything():
+        entry = web_service(c)
+        if not entry:
+            continue
+        slug = c.get("Labels", {}).get("com.docker.compose.project")
+        services.get(slug, tools).append(entry)
+    for found in [tools, *services.values()]:
+        found.sort(key=lambda s: (s["group"], s["name"].lower()))
+    return managed, services, tools
+
+
+def overview():
+    managed, services, _ = catalog()
+    return {slug: {"name": name, **status(slug), "services": services[slug]} for slug, name in managed.items()}
+
+
 def begin(slug, op):
     with lock:
         if ops.get(slug):
@@ -227,14 +262,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        if self.path.split("?")[0] == "/api/projects":
-            try:
-                self._send(200, {slug: {"name": name, **status(slug)} for slug, name in projects().items()})
-            except Exception as e:
-                print("errore:", repr(e))
-                self._send(500, {"error": "errore interno"})
-        else:
-            self._send(404, {"error": "not found"})
+        routes = {"/api/projects": overview, "/api/tools": lambda: catalog()[2]}
+        route = routes.get(self.path.split("?")[0])
+        if not route:
+            return self._send(404, {"error": "not found"})
+        try:
+            self._send(200, route())
+        except Exception as e:
+            print("errore:", repr(e))
+            self._send(500, {"error": "errore interno"})
 
     def do_POST(self):
         given = self.headers.get("X-Projects-Token", "")

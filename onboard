@@ -10,7 +10,7 @@ HELP = """Uso:
 
 Opzioni:
   --name nome       nome usato per l'indirizzo http://nome.localhost
-  --group "Titolo"  titolo del gruppo in homepage (default: dal nome)
+  --group "Titolo"  nome del progetto nella dashboard (default: dal nome)
   --port N          porta su cui risponde il progetto
   --image IMG       immagine Docker con cui eseguirlo
   --command CMD     comando di avvio (deve ascoltare su 0.0.0.0)
@@ -263,7 +263,7 @@ def compose_override(pdir, a, base):
     group = a.group or project.replace("-", " ").title()
     chosen = choose(services, a.services, a.port)
 
-    lines = [f"{MARK}: aggiunge il progetto a Traefik e Homepage", "services:"]
+    lines = [f"{MARK}: aggiunge il progetto a Traefik e alla dashboard", "services:"]
     hosts = []
     web = dict(chosen)
     for s, svc in services.items():

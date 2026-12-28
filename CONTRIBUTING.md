@@ -6,11 +6,11 @@ Issues and pull requests are welcome, in English or Italian. Everyone taking par
 
 | Folder | Content |
 |---|---|
-| `homepage/` | dashboard configuration, themes, wallpapers and fonts |
-| `homepage/widgets/` | dashboard widgets: layout, board, drag and drop, one file per widget in `types/` |
+| `dashboard/` | the web dashboard: plain HTML, CSS and JavaScript, no build step |
+| `dashboard/site/widgets/` | dashboard widgets: layout, board, drag and drop, one file per widget in `types/` |
 | `guide/` | web guide served at `/guida/` |
 | `it-tools/` | build of IT-Tools with the Italian translation |
-| `projects-ctl/` | start/stop service |
+| `projects-ctl/` | start/stop service and the dashboard API |
 | `onboard` | adds a project |
 | `scripts/`, `tests/` | release notes and tests |
 
@@ -33,13 +33,15 @@ With docker-global running, also run the full tests: `python tests/e2e.py`.
 - When behaviour changes, update the guide and add a line to `CHANGELOG.md` under `## [Non rilasciato]`.
 - Work on a branch from `develop` and open the pull request against `develop`. `main` holds released versions only.
 
-## Themes and wallpapers
+## Look and wallpapers
 
-`homepage/config/custom.css` and `custom.js` hold what every theme shares; each theme is a file in `homepage/themes/`, and `base.css` there is the common base of Scrivania, Studio and Terminale. A new theme also needs `guide/site/<name>.css` and an entry in `custom.js` and `guide/site/look.js` (a test checks that they match). Themes rely on Homepage markup, so check all of them after updating Homepage. Only add wallpapers you may redistribute (public domain or CC0), as WebP with a `-mini` thumbnail, and list them in [THIRD-PARTY.md](THIRD-PARTY.md).
+There is one glass style, in `dashboard/site/app.css`. Wallpapers and accent colors are listed in `dashboard/site/js/look.js` and `guide/site/look.js` (a test checks that they match). Only add wallpapers you may redistribute (public domain or CC0), as WebP with a `-mini` thumbnail, and list them in [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Widgets
 
-Each file in `homepage/widgets/types/` calls `DG.register` with a name, a description, an icon, the allowed sizes (`s`, `m`, `l`) and a `mount` function. Keep what the widget stores in `ctx.data` and call `ctx.save()`. Add the file to the list at the end of `homepage/config/custom.js` and run `docker compose restart homepage`: Homepage serves new files only after a restart. Colors come from the `--dg-*` variables of the active theme, so check all four themes.
+Each file in `dashboard/site/widgets/types/` calls `DG.register` with a name, a description, an icon, the allowed sizes (`s`, `m`, `l`) and a `mount` function. Keep what the widget stores in `ctx.data` and call `ctx.save()`. Add a `<script>` for the file in `dashboard/site/index.html`. Colors come from the `--dg-*` variables.
+
+The page is served with a strict Content Security Policy: no inline scripts and no `style` attributes (set `element.style` from JavaScript instead).
 
 ## Releasing a version
 

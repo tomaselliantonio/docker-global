@@ -101,10 +101,10 @@ try:
 
     guide = fetch("homepage.localhost", "/guida/")
     check("guida raggiungibile", guide[0] == 200 and "Per iniziare" in guide[1], str(guide[0]))
-    for path in ("/guida/vetro.css", "/guida/scrivania.css", "/guida/studio.css", "/guida/terminale.css", "/guida/look.js", "/guida/app.js", "/guida/CHANGELOG.md", "/guida/fonts/jetbrains-mono-400-normal.woff2"):
+    for path in ("/guida/guide.css", "/guida/look.js", "/guida/app.js", "/guida/CHANGELOG.md", "/guida/fonts/jetbrains-mono-400-normal.woff2"):
         check("guida " + path, fetch("homepage.localhost", path)[0] == 200)
-    for path in ("layout.js", "board.js", "edit.js", "widgets.css", "types/timer.js", "types/calendar.js"):
-        check("widget " + path, fetch("homepage.localhost", "/widgets/" + path)[0] == 200)
+    for path in ("/app.css", "/js/core.js", "/js/shell.js", "/widgets/board.js", "/widgets/widgets.css", "/wallpapers/lago.webp"):
+        check("dashboard " + path, fetch("homepage.localhost", path)[0] == 200)
     for name in ("tools", "draw", "pdf", "homepage"):
         check(f"pagina {name}", fetch(name + ".localhost")[0] == 200)
 
@@ -124,6 +124,7 @@ try:
     print("   progetti elencati in totale:", len(data))
     token = subprocess.run(["docker", "exec", "projects_ctl", "cat", "/data/token"], capture_output=True, text=True).stdout.strip()
     H = {"X-Projects-Token": token}
+    check("strumenti elencati", "IT-Tools" in fetch(ctl, "/api/tools")[1])
     check("codice errato rifiutato", fetch(ctl, "/api/projects/obtest-multi/stop", "POST", {"X-Projects-Token": "sbagliato"})[0] == 401)
 
     def state(want):

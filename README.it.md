@@ -2,19 +2,13 @@
 
 [English](README.md) · **Italiano**
 
-Una homepage locale con gli strumenti di tutti i giorni e i tuoi progetti, raggiungibile solo dal tuo computer: IT-Tools, Excalidraw, Stirling PDF e un pulsante accendi/spegni per ogni progetto che aggiungi. In homepage puoi trascinare i widget: timer focus, cose da fare, note, conto alla rovescia, calendario, orario delle lezioni, link preferiti, orologi dal mondo e i tuoi progetti. L'aspetto si personalizza dalla homepage: quattro stili, modalità chiara e scura, sfondi.
+Una dashboard locale con gli strumenti di tutti i giorni e i tuoi progetti, raggiungibile solo dal tuo computer: IT-Tools, Excalidraw, Stirling PDF e un interruttore per ogni progetto che aggiungi. Interfaccia in vetro con schede dei progetti, ricerca rapida (`Ctrl+K`), notifiche, agenda con gli eventi e widget trascinabili (timer focus, cose da fare, note, conto alla rovescia, calendario, orario delle lezioni, link preferiti, orologi dal mondo). Sfondo, colore, sfocatura e zoom si regolano dalle impostazioni.
 
-![La homepage con il tema Vetro](docs/screenshots/vetro.jpg)
+![Home](docs/screenshots/home.jpg)
 
-| Scrivania | Studio | Terminale |
-|---|---|---|
-| ![Scrivania](docs/screenshots/scrivania.jpg) | ![Studio](docs/screenshots/studio.jpg) | ![Terminale](docs/screenshots/terminale.jpg) |
+![Progetti](docs/screenshots/progetti.jpg)
 
-Quattro temi: Vetro (qui sopra), Scrivania, Studio e Terminale.
-
-I widget si trascinano sulla homepage:
-
-![La homepage con alcuni widget](docs/screenshots/widget.jpg)
+![Widget](docs/screenshots/widget.jpg)
 
 ## Cosa serve
 
@@ -41,12 +35,12 @@ echo "DOCKER_GID=$(stat -c %g /var/run/docker.sock)" >> .env
 
 La prima volta ci vogliono alcuni minuti. Poi apri:
 
-- **Homepage:** http://homepage.localhost
+- **Dashboard:** http://homepage.localhost
 - **Guida** (uso quotidiano, aggiungere progetti, problemi, versioni): http://homepage.localhost/guida/
 
 ## Sicurezza
 
-La porta 80 ascolta solo sul tuo computer e la homepage non ha login: **non esporla in rete.** Protezioni e limiti sono spiegati nella [guida](http://homepage.localhost/guida/#sicurezza) e nel [README inglese](README.md#security).
+La porta 80 ascolta solo sul tuo computer e la dashboard non ha login: **non esporla in rete.** Protezioni e limiti sono spiegati nella [guida](http://homepage.localhost/guida/#sicurezza) e nel [README inglese](README.md#security).
 
 ## Altro
 

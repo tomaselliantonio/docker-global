@@ -18,13 +18,12 @@ jobs:
       - name: Sintassi Python e JavaScript
         run: |
           python3 -m py_compile onboard projects-ctl/app.py scripts/release_notes.py tests/*.py
-          node --check homepage/config/custom.js
-          for f in homepage/widgets/*.js homepage/widgets/types/*.js; do node --check "$f"; done
+          for f in dashboard/site/js/*.js dashboard/site/widgets/*.js dashboard/site/widgets/types/*.js; do node --check "$f"; done
           node --check guide/site/app.js
           node --check guide/site/look.js
       - name: Sfondi elencati in THIRD-PARTY.md
         run: |
-          for f in homepage/wallpapers/*.webp; do
+          for f in dashboard/site/wallpapers/*.webp; do
             case "$f" in *-mini.webp) continue ;; esac
             grep -qF "$f" THIRD-PARTY.md || { echo "manca la licenza di $f"; exit 1; }
           done

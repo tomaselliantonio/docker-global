@@ -1,27 +1,48 @@
 <!doctype html>
-<html lang="it" data-theme="vetro" data-mode="dark">
+<html lang="it">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guida · Docker Global</title>
   <link rel="icon" href="data:,">
-  <link id="dg-theme" rel="stylesheet" href="vetro.css">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="guide.css">
   <script src="look.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
+  <img id="wall" alt="">
   <a class="skip" href="#contenuto">Vai al contenuto</a>
 
-  <header class="top">
-    <h1>Guida<span>.</span></h1>
-    <p class="meta">Docker Global <a href="#versioni" id="versione" hidden></a></p>
-    <a class="back" href="/">← Homepage</a>
+  <header id="topbar">
+    <div></div>
+    <nav id="tabs" aria-label="Sezioni della dashboard">
+    <a class="tab glass" href="/#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
+    <a class="tab glass" href="/#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v11H4z"/></svg><span>Progetti</span></a>
+    <a class="tab glass" href="/#tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6a4 4 0 0 0 5 5L11 19.5 4.5 13 13 4.5a4 4 0 0 0 1.5 1.5ZM7.5 16.5h.01"/></svg><span>Strumenti</span></a>
+    <a class="tab glass" href="/#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9M13 7a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 0 0-4.4 0ZM6.6 17a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 0 0-4.4 0Z"/></svg><span>Impostazioni</span></a>
+    </nav>
+    <div></div>
   </header>
+  <nav id="dock" class="glass" aria-label="Strumenti rapidi">
+  <a class="round" href="http://draw.localhost/" title="Excalidraw" aria-label="Excalidraw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3"/></svg></a>
+  <a class="round" href="http://tools.localhost/" title="IT-Tools" aria-label="IT-Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 5l-4 14"/></svg></a>
+  <a class="round" href="http://pdf.localhost/" title="Stirling PDF" aria-label="Stirling PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6m-6 4h4"/></svg></a>
+  <a class="round" href="http://traefik.localhost/dashboard/" title="Traefik" aria-label="Traefik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM18 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM8.5 12H11c3 0 2-6 4.5-6M11 12c3 0 2 6 4.5 6"/></svg></a>
+  <a class="round" href="#contenuto" title="Guida" aria-label="Guida" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.7 4 5.3v13c3-.6 6-.3 8 1.2 2-1.5 5-1.8 8-1.2v-13c-3-.6-6-.3-8 1.2Zm0 0v13"/></svg></a>
+  </nav>
 
-  <div class="layout">
-    <nav aria-label="Sezioni">
-      <label for="cerca">Cerca nella guida</label>
-      <input id="cerca" type="search" autocomplete="off" placeholder="Cerca nella guida">
+  <main>
+    <div class="view-head">
+      <div>
+        <h1>Guida</h1>
+        <p>Docker Global <a href="#versioni" id="versione" hidden></a></p>
+      </div>
+      <input id="cerca" class="glass" type="search" autocomplete="off" placeholder="Cerca nella guida" aria-label="Cerca nella guida">
+    </div>
+
+    <div class="layout">
+      <nav class="index panel glass" aria-label="Sezioni della guida">
       <ol id="indice">
         <li><a href="#inizio">Per iniziare</a></li>
         <li><a href="#uso">Uso quotidiano</a></li>
@@ -32,18 +53,18 @@
         <li><a href="#problemi">Problemi comuni</a></li>
         <li><a href="#versioni">Versioni</a></li>
       </ol>
-    </nav>
+      </nav>
 
-    <main id="contenuto">
-      <p id="nessuno" hidden>Nessuna sezione contiene queste parole.</p>
+      <div id="contenuto">
+      <p id="nessuno" class="panel glass" hidden>Nessuna sezione contiene queste parole.</p>
 
-      <section id="inizio">
+      <section class="panel glass" id="inizio">
         <h2>Per iniziare</h2>
-        <p>Docker Global è una homepage locale con gli strumenti di tutti i giorni e i tuoi progetti. È raggiungibile solo dal tuo computer.</p>
+        <p>Docker Global è una dashboard locale con gli strumenti di tutti i giorni e i tuoi progetti. È raggiungibile solo dal tuo computer.</p>
         <div class="table"><table>
           <thead><tr><th>Cosa</th><th>Indirizzo</th></tr></thead>
           <tbody>
-            <tr><td>Homepage</td><td><a href="http://homepage.localhost">homepage.localhost</a></td></tr>
+            <tr><td>Dashboard</td><td><a href="http://homepage.localhost">homepage.localhost</a></td></tr>
             <tr><td>IT-Tools, utilità per sviluppatori</td><td><a href="http://tools.localhost">tools.localhost</a></td></tr>
             <tr><td>Excalidraw, disegni e diagrammi</td><td><a href="http://draw.localhost">draw.localhost</a></td></tr>
             <tr><td>Stirling PDF, unire, dividere e comprimere PDF</td><td><a href="http://pdf.localhost">pdf.localhost</a></td></tr>
@@ -53,7 +74,7 @@
         <p>Tutti i comandi di questa guida si lanciano da un terminale nella cartella <code>docker-global</code>.</p>
       </section>
 
-      <section id="uso">
+      <section class="panel glass" id="uso">
         <h2>Uso quotidiano</h2>
         <h3>Accendere, anche dopo un riavvio del computer</h3>
         <pre><code>docker compose up -d</code></pre>
@@ -65,7 +86,7 @@ docker compose up -d --build --remove-orphans</code></pre>
         <p>Dopo l'aggiornamento controlla le novità nella sezione <a href="#versioni">Versioni</a>.</p>
       </section>
 
-      <section id="progetti">
+      <section class="panel glass" id="progetti">
         <h2>Aggiungere un progetto</h2>
         <p>Compila i campi e copia il comando. Serve Python 3. Il progetto deve rispondere su una porta web.</p>
 
@@ -93,7 +114,7 @@ docker compose up -d --build --remove-orphans</code></pre>
           <label>Nome <small>usato nell'indirizzo</small>
             <input name="nome" placeholder="mio-progetto">
           </label>
-          <label>Titolo in homepage <small>facoltativo</small>
+          <label>Nome nella dashboard <small>facoltativo</small>
             <input name="gruppo" placeholder="Mio Progetto">
           </label>
           <label>Terminale
@@ -113,7 +134,7 @@ docker compose up -d --build --remove-orphans</code></pre>
           <li>Se manca un file compose, <code>onboard</code> ne crea uno. I tuoi file non vengono sovrascritti.</li>
           <li>Siti statici e PHP senza cartella <code>public</code> non mostrano file nascosti o riservati, come <code>.env</code>, database, log e file di configurazione.</li>
           <li>Nei progetti Node i file di blocco delle dipendenze non vengono modificati. Compare una cartella <code>node_modules</code> vuota.</li>
-          <li>Il progetto si apre su <code>http://nome.localhost</code> e compare in homepage con il pulsante accendi/spegni.</li>
+          <li>Il progetto si apre su <code>http://nome.localhost</code> e compare nella scheda <strong>Progetti</strong> con il suo interruttore.</li>
           <li>Il riconoscimento automatico crea un ambiente di sviluppo di base. Per database ed estensioni scrivi un file compose.</li>
           <li>Il comando di un altro linguaggio deve ascoltare su <code>0.0.0.0</code>.</li>
           <li>Con un programma già avviato, il pulsante accende e spegne solo il collegamento.</li>
@@ -121,31 +142,35 @@ docker compose up -d --build --remove-orphans</code></pre>
         </ul>
       </section>
 
-      <section id="codice">
+      <section class="panel glass" id="codice">
         <h2>Codice di accesso</h2>
-        <p>La prima volta che premi <strong>Accendi</strong> o <strong>Spegni</strong>, il browser chiede un codice. Leggilo così e incollalo:</p>
+        <p>La prima volta che accendi o spegni un progetto, il browser chiede un codice. Leggilo così e incollalo:</p>
         <pre><code>docker compose exec projects-ctl cat /data/token</code></pre>
         <p>In Git Bash su Windows scrivi <code>//data/token</code>, con due barre. Il browser ricorda il codice: non condividerlo.</p>
         <p>Lo stesso codice apre la dashboard di Traefik: come utente scrivi <code>admin</code>, come password il codice.</p>
       </section>
 
-      <section id="personalizza">
+      <section class="panel glass" id="personalizza">
         <h2>Personalizzare</h2>
-        <h3>Pannello Impostazioni</h3>
-        <p>In homepage, il pulsante <strong>Impostazioni</strong> in alto cambia tutto senza toccare file. Nella scheda <strong>Aspetto</strong>:</p>
+        <h3>La dashboard</h3>
         <ul>
-          <li><strong>Vetro:</strong> foto di sfondo, app in un dock e progetti con interruttore.</li>
-          <li><strong>Scrivania:</strong> barra dei menu, dock in basso e un progetto per finestra.</li>
-          <li><strong>Studio:</strong> barra laterale ed elenchi compatti, adatto a tanti progetti.</li>
-          <li><strong>Terminale:</strong> carattere a spaziatura fissa e colore del testo a scelta.</li>
-          <li>L'orologio si può nascondere.</li>
-          <li>Per ogni stile il pannello mostra le sue opzioni: modalità chiara o scura, sfondo, colore, opacità, icone e descrizioni. I link si possono nascondere.</li>
-          <li><strong>Usa una tua immagine</strong> carica uno sfondo dal computer.</li>
-          <li>Il nome nel saluto si sceglie al primo avvio e si cambia cliccandoci sopra o dalla scheda <strong>Generale</strong>.</li>
+          <li><strong>Home:</strong> stato del computer, i tuoi progetti, gli impegni di oggi e i widget.</li>
+          <li><strong>Progetti:</strong> una scheda colorata per progetto, con il tasto <strong>Accendi</strong> o <strong>Spegni</strong>, preferiti e filtri. Cliccala per vedere i suoi indirizzi. <strong>Nuovo progetto</strong> prepara il comando <code>onboard</code> da copiare.</li>
+          <li><strong>Strumenti:</strong> IT-Tools, Excalidraw, Stirling PDF e Traefik, raggiungibili anche dalla barra a sinistra.</li>
+          <li><strong>Agenda:</strong> si apre con l'icona del calendario nel dock o da un giorno del widget Calendario.</li>
+          <li><strong>Eventi:</strong> si aggiungono con <strong>+</strong> nel riquadro Oggi o cliccando un giorno nel widget Calendario.</li>
+          <li><kbd>Ctrl</kbd>+<kbd>K</kbd> apre la ricerca: pagine, progetti, strumenti e web.</li>
+          <li>La campanella raccoglie accensioni, spegnimenti ed errori visti mentre la pagina è aperta.</li>
         </ul>
-        <p>Anche questa guida segue stile, sfondo e colori scelti. Scelte, nome e immagine restano solo in quel browser: non vengono inviati né salvati nel progetto.</p>
+        <h3>Impostazioni</h3>
+        <ul>
+          <li><strong>Aspetto:</strong> sfocatura e intensità del vetro, sfondo (anche una tua immagine), colore, zoom e movimento.</li>
+          <li><strong>Profilo:</strong> il nome nel saluto e il codice di accesso salvato.</li>
+          <li><strong>Dati:</strong> scarica un backup di widget, nome, preferiti, eventi e aspetto, o ripristinalo.</li>
+        </ul>
+        <p>Anche questa guida segue sfondo e colore scelti. Tutto resta nel tuo browser.</p>
         <h3>Widget</h3>
-        <p>Il pulsante con la penna, <strong>Modifica widget</strong>, apre il pannello con i widget disponibili: <strong>Timer focus</strong>, <strong>Cose da fare</strong>, <strong>Nota rapida</strong>, <strong>Conto alla rovescia</strong>, <strong>I miei progetti</strong>, <strong>Calendario</strong> (segna le date dei conti alla rovescia), <strong>Orario lezioni</strong>, <strong>Link preferiti</strong> e <strong>Orologi dal mondo</strong>.</p>
+        <p>Il pulsante con la penna, <strong>Modifica widget</strong>, apre il pannello con i widget disponibili: <strong>Timer focus</strong>, <strong>Cose da fare</strong>, <strong>Nota rapida</strong>, <strong>Conto alla rovescia</strong>, <strong>Calendario</strong> (segna eventi e conti alla rovescia), <strong>Orario lezioni</strong>, <strong>Link preferiti</strong> e <strong>Orologi dal mondo</strong>.</p>
         <ul>
           <li>Trascina un widget in uno spazio libero della griglia, oppure cliccalo per metterlo nel primo posto disponibile. Il riquadro rosso indica un posto occupato.</li>
           <li>In modifica trascini i widget già presenti, ne cambi la dimensione con il pulsante in basso e li togli con la <strong>×</strong>. Da tastiera usa le frecce e il tasto Canc.</li>
@@ -154,19 +179,11 @@ docker compose up -d --build --remove-orphans</code></pre>
           <li>Widget e contenuti restano solo in quel browser.</li>
         </ul>
         <h3>Impostazioni con i file</h3>
-        <p>Le tue impostazioni restano sul computer: <code>docker-compose.override.yml</code>, <code>.env</code> e la cartella <code>local/</code> non vanno su git.</p>
-        <ol>
-          <li>Copia <code>docker-compose.override.example.yml</code> in <code>docker-compose.override.yml</code>.</li>
-          <li>Per dare ai progetti una scheda a parte, copia <code>homepage/config/settings.yaml</code> in <code>local/settings.yaml</code> e togli i commenti alle righe <code>volumes</code> nel file di override.</li>
-          <li>In <code>local/settings.yaml</code>, sotto <code>layout</code>, aggiungi un blocco per ogni progetto, con lo stesso titolo usato in homepage. Aggiungi <code>tab: Home</code> agli altri gruppi, se manca.</li>
-        </ol>
-        <pre><code>  Mio Progetto:
-    tab: Progetti</code></pre>
-        <p>Applica le modifiche:</p>
+        <p>Le tue impostazioni restano sul computer: <code>docker-compose.override.yml</code>, <code>.env</code> e la cartella <code>local/</code> non vanno su git. Per gestire un progetto non aggiunto con <code>onboard</code>, copia <code>docker-compose.override.example.yml</code> in <code>docker-compose.override.yml</code> e indicalo in <code>PROJECTS</code>. Poi applica:</p>
         <pre><code>docker compose up -d</code></pre>
       </section>
 
-      <section id="sicurezza">
+      <section class="panel glass" id="sicurezza">
         <h2>Sicurezza</h2>
         <h3>Cosa è protetto</h3>
         <ul>
@@ -178,17 +195,16 @@ docker compose up -d --build --remove-orphans</code></pre>
         </ul>
         <h3>Limiti da conoscere</h3>
         <ul>
-          <li>La homepage non ha login. <strong>Non esporre la porta 80 in rete.</strong></li>
-          <li>Un container può raggiungere le pagine passando dal computer: vede homepage ed elenco dei progetti, ma senza codice non può accenderli né spegnerli.</li>
+          <li>La dashboard non ha login. <strong>Non esporre la porta 80 in rete.</strong></li>
+          <li>Un container può raggiungere le pagine passando dal computer: vede la dashboard e l'elenco dei progetti, ma senza codice non può accenderli né spegnerli.</li>
           <li>I progetti si vedono tra loro.</li>
-          <li>Traefik e la homepage possono leggere i dettagli dei container, comprese le variabili d'ambiente.</li>
-          <li>Le icone vengono scaricate da internet.</li>
+          <li>Traefik può leggere i dettagli dei container, comprese le variabili d'ambiente.</li>
           <li>Avvia solo progetti di cui ti fidi.</li>
         </ul>
         <p>Hai trovato una vulnerabilità? Segnalala in privato dalla scheda <em>Security</em> del repository, non con una segnalazione pubblica.</p>
       </section>
 
-      <section id="problemi">
+      <section class="panel glass" id="problemi">
         <h2>Problemi comuni</h2>
         <details>
           <summary>La pagina non si apre</summary>
@@ -204,7 +220,7 @@ docker compose up -d --build --remove-orphans</code></pre>
           <pre><code>docker network create web_network</code></pre>
         </details>
         <details>
-          <summary>Linux: la homepage non vede i container</summary>
+          <summary>Linux: la dashboard non vede i container</summary>
           <p>Indica il gruppo del socket Docker e riavvia:</p>
           <pre><code>echo "DOCKER_GID=$(stat -c %g /var/run/docker.sock)" >> .env
 docker compose up -d</code></pre>
@@ -220,12 +236,13 @@ docker compose up -d</code></pre>
         </details>
       </section>
 
-      <section id="versioni">
+      <section class="panel glass" id="versioni">
         <h2>Versioni</h2>
         <p>Cronologia dei rilasci, dalla più recente.</p>
         <div id="rilasci"><p>Caricamento…</p></div>
       </section>
-    </main>
-  </div>
+      </div>
+    </div>
+  </main>
 </body>
 </html>

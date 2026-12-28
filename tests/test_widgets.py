@@ -1,12 +1,10 @@
 import pathlib
-import re
 import shutil
 import subprocess
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-WIDGETS = ROOT / "homepage/widgets"
-LOADER = (ROOT / "homepage/config/custom.js").read_text(encoding="utf-8")
+WIDGETS = ROOT / "dashboard/site/widgets"
 
 SCRIPT = """
 const assert = require("assert");
@@ -40,11 +38,6 @@ assert.deepStrictEqual(L.clean("rotto", types), []);
 
 
 class WidgetsTest(unittest.TestCase):
-    def test_every_widget_is_loaded(self):
-        listed = re.search(r"var FILES = \[(.*?)\];", LOADER).group(1)
-        files = {path.relative_to(WIDGETS).with_suffix("").as_posix() for path in WIDGETS.rglob("*.js")}
-        self.assertEqual(set(re.findall(r'"([^"]+)"', listed)), files)
-
     @unittest.skipUnless(shutil.which("node"), "serve Node.js")
     def test_layout(self):
         result = subprocess.run(["node", "-e", SCRIPT, str(WIDGETS / "layout.js")], capture_output=True, text=True)

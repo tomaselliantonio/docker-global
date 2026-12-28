@@ -8,6 +8,3 @@ __pycache__/
 docker-compose.override.yml
 local/
 
-homepage/config/kubernetes.yaml
-homepage/config/proxmox.yaml
-homepage/config/logs/
