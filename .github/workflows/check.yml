@@ -12,7 +12,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compose
         run: docker compose config -q
       - name: Sintassi Python e JavaScript
@@ -33,6 +33,6 @@ jobs:
   it-tools:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Costruzione di IT-Tools
         run: docker build -q it-tools
