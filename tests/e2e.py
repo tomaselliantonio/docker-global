@@ -103,7 +103,7 @@ try:
     check("guida raggiungibile", guide[0] == 200 and "Per iniziare" in guide[1], str(guide[0]))
     for path in ("/guida/guide.css", "/guida/look.js", "/guida/app.js", "/guida/CHANGELOG.md", "/guida/fonts/jetbrains-mono-400-normal.woff2"):
         check("guida " + path, fetch("homepage.localhost", path)[0] == 200)
-    for path in ("/app.css", "/js/core.js", "/js/shell.js", "/widgets/board.js", "/widgets/widgets.css", "/wallpapers/lago.webp"):
+    for path in ("/app.css", "/js/core.js", "/js/shell.js", "/js/agenda.js", "/js/tasks.js", "/wallpapers/lago.webp"):
         check("dashboard " + path, fetch("homepage.localhost", path)[0] == 200)
     for name in ("tools", "draw", "pdf", "homepage"):
         check(f"pagina {name}", fetch(name + ".localhost")[0] == 200)

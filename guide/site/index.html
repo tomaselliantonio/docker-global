@@ -19,6 +19,7 @@
     <nav id="tabs" aria-label="Sezioni della dashboard">
     <a class="tab glass" href="/#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
     <a class="tab glass" href="/#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v11H4z"/></svg><span>Progetti</span></a>
+    <a class="tab glass" href="/#agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8.500 3.500v4M15.500 3.500v4M8 14h3"/></svg><span>Agenda</span></a>
     <a class="tab glass" href="/#tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6a4 4 0 0 0 5 5L11 19.5 4.5 13 13 4.5a4 4 0 0 0 1.5 1.5ZM7.5 16.5h.01"/></svg><span>Strumenti</span></a>
     <a class="tab glass" href="/#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9M13 7a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 0 0-4.4 0ZM6.6 17a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 0 0-4.4 0Z"/></svg><span>Impostazioni</span></a>
     </nav>
@@ -154,11 +155,11 @@ docker compose up -d --build --remove-orphans</code></pre>
         <h2>Personalizzare</h2>
         <h3>La dashboard</h3>
         <ul>
-          <li><strong>Home:</strong> stato del computer, i tuoi progetti, gli impegni di oggi e i widget.</li>
+          <li><strong>Home:</strong> i tuoi progetti e gli impegni di oggi.</li>
           <li><strong>Progetti:</strong> una scheda colorata per progetto, con il tasto <strong>Accendi</strong> o <strong>Spegni</strong>, preferiti e filtri. Cliccala per vedere i suoi indirizzi. <strong>Nuovo progetto</strong> prepara il comando <code>onboard</code> da copiare.</li>
           <li><strong>Strumenti:</strong> IT-Tools, Excalidraw, Stirling PDF e Traefik, raggiungibili anche dalla barra a sinistra.</li>
-          <li><strong>Agenda:</strong> si apre con l'icona del calendario nel dock o da un giorno del widget Calendario.</li>
-          <li><strong>Eventi:</strong> si aggiungono con <strong>+</strong> nel riquadro Oggi o cliccando un giorno nel widget Calendario.</li>
+          <li><strong>Agenda:</strong> il mese con i tuoi eventi, la lista <strong>Cose da fare</strong> e la <strong>Nota rapida</strong>.</li>
+          <li><strong>Eventi:</strong> si aggiungono con <strong>+</strong> nel riquadro Oggi o dalla scheda Agenda.</li>
           <li><kbd>Ctrl</kbd>+<kbd>K</kbd> apre la ricerca: pagine, progetti, strumenti e web.</li>
           <li>La campanella raccoglie accensioni, spegnimenti ed errori visti mentre la pagina è aperta.</li>
         </ul>
@@ -166,18 +167,9 @@ docker compose up -d --build --remove-orphans</code></pre>
         <ul>
           <li><strong>Aspetto:</strong> sfocatura e intensità del vetro, sfondo (anche una tua immagine), colore, zoom e movimento.</li>
           <li><strong>Profilo:</strong> il nome nel saluto e il codice di accesso salvato.</li>
-          <li><strong>Dati:</strong> scarica un backup di widget, nome, preferiti, eventi e aspetto, o ripristinalo.</li>
+          <li><strong>Dati:</strong> scarica un backup di eventi, cose da fare, nota, nome, preferiti e aspetto, o ripristinalo.</li>
         </ul>
         <p>Anche questa guida segue sfondo e colore scelti. Tutto resta nel tuo browser.</p>
-        <h3>Widget</h3>
-        <p>Il pulsante con la penna, <strong>Modifica widget</strong>, apre il pannello con i widget disponibili: <strong>Timer focus</strong>, <strong>Cose da fare</strong>, <strong>Nota rapida</strong>, <strong>Conto alla rovescia</strong>, <strong>Calendario</strong> (segna eventi e conti alla rovescia), <strong>Orario lezioni</strong>, <strong>Link preferiti</strong> e <strong>Orologi dal mondo</strong>.</p>
-        <ul>
-          <li>Trascina un widget in uno spazio libero della griglia, oppure cliccalo per metterlo nel primo posto disponibile. Il riquadro rosso indica un posto occupato.</li>
-          <li>In modifica trascini i widget già presenti, ne cambi la dimensione con il pulsante in basso e li togli con la <strong>×</strong>. Da tastiera usa le frecce e il tasto Canc.</li>
-          <li>Premi <strong>Fine</strong> o <kbd>Esc</kbd> per tornare all'uso normale.</li>
-          <li>Nelle finestre strette i widget vanno su due colonne e si possono solo aggiungere, ridimensionare e togliere.</li>
-          <li>Widget e contenuti restano solo in quel browser.</li>
-        </ul>
         <h3>Impostazioni con i file</h3>
         <p>Le tue impostazioni restano sul computer: <code>docker-compose.override.yml</code>, <code>.env</code> e la cartella <code>local/</code> non vanno su git. Per gestire un progetto non aggiunto con <code>onboard</code>, copia <code>docker-compose.override.example.yml</code> in <code>docker-compose.override.yml</code> e indicalo in <code>PROJECTS</code>. Poi applica:</p>
         <pre><code>docker compose up -d</code></pre>

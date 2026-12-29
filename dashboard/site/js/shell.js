@@ -1,7 +1,7 @@
 (function () {
   var DG = window.DG;
   var app = DG.app;
-  var PAGES = { home: "Home", projects: "Progetti", tools: "Strumenti", settings: "Impostazioni", agenda: "Agenda" };
+  var PAGES = { home: "Home", projects: "Progetti", agenda: "Agenda", tools: "Strumenti", settings: "Impostazioni" };
   var API = "http://proj-ctl.localhost";
   var tools = app.read("dg-tools-cache", []);
   var popover = null;
@@ -18,7 +18,6 @@
     Object.keys(PAGES).forEach(function (id) { $("view-" + id).hidden = id !== page; });
     if (page === "settings") settings();
     if (page === "agenda") app.agenda.paint();
-    if (DG.board) DG.render();
     if (moved) app.motion.enter($("view-" + page));
   }
 
@@ -36,8 +35,7 @@
   };
 
   function tabs() {
-    // L'agenda si apre dal dock e dal calendario, non ha una scheda in alto.
-    Object.keys(PAGES).filter(function (page) { return page !== "agenda"; }).forEach(function (page) {
+    Object.keys(PAGES).forEach(function (page) {
       var tab = app.button("tab glass", PAGES[page], function () { app.go(page); }, page);
       tab.dataset.page = page;
       tab.setAttribute("aria-label", PAGES[page]);
@@ -157,9 +155,6 @@
   function paintTools() {
     var dock = $("dock");
     dock.textContent = "";
-    var agenda = app.round("calendar", "Agenda", function () { app.agenda.open(); });
-    agenda.classList.add("to-agenda");
-    dock.appendChild(agenda);
     tools.forEach(function (tool) {
       var link = external(tool, "round");
       link.setAttribute("aria-label", tool.name);
@@ -203,7 +198,7 @@
 
   function commands() {
     var out = Object.keys(PAGES).map(function (page) {
-      return { group: "Pagine", icon: page === "agenda" ? "calendar" : page, name: PAGES[page], run: function () { app.go(page); } };
+      return { group: "Pagine", icon: page, name: PAGES[page], run: function () { app.go(page); } };
     });
     app.projects.list().forEach(function (project) {
       out.push({ group: "Progetti", icon: "info", name: project.name, hint: "Dettagli", run: function () { app.projects.detail(project.slug); } });
@@ -278,7 +273,7 @@
     }, "palette");
   }
 
-  var BACKUP = ["dg-widgets", "dg-name", "dg-glass", "dg-favorites", "dg-events"];
+  var BACKUP = ["dg-tasks", "dg-note", "dg-widgets", "dg-name", "dg-glass", "dg-favorites", "dg-events"];
 
   function backup() {
     var keys = BACKUP;
@@ -312,7 +307,7 @@
       panel.appendChild(row);
     } },
     data: { name: "Dati", hint: "Salva e ripristina", icon: "disk", build: function (panel) {
-      panel.appendChild(app.el("p", { "class": "muted" }, "Widget, nome, preferiti e aspetto vivono in questo browser. Il backup non contiene il codice di accesso né l'immagine di sfondo."));
+      panel.appendChild(app.el("p", { "class": "muted" }, "Eventi, cose da fare, nota, nome, preferiti e aspetto vivono in questo browser. Il backup non contiene il codice di accesso né l'immagine di sfondo."));
       var row = app.el("div", { "class": "row" });
       row.appendChild(app.button("pill primary", "Scarica il backup", backup));
       var label = app.el("label", { "class": "pill upload" }, "Ripristina da file");
@@ -377,7 +372,6 @@
   app.projects.onChange(badge);
   greet();
   badge();
-  DG.start($("board-slot"));
   app.go(location.hash.slice(1));
   app.home.start();
   app.agenda.start();

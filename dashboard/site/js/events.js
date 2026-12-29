@@ -20,15 +20,8 @@
 
   function of(date) {
     var key = iso(date);
-    var out = all().filter(function (e) { return e.date === key; });
-    DG.items().forEach(function (item) {
-      if (item.type === "countdown" && item.data.date === key) out.push({ title: item.data.title || "Scadenza", time: "", color: "#f06b6b" });
-      if (item.type !== "schedule") return;
-      (item.data.lessons || []).forEach(function (lesson) {
-        if (lesson.day === (date.getDay() + 6) % 7) out.push({ title: lesson.name, time: lesson.start, end: lesson.end, color: "#3fbf8a", lesson: true });
-      });
-    });
-    return out.sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
+    return all().filter(function (e) { return e.date === key; })
+      .sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
   }
 
   function create(date) {

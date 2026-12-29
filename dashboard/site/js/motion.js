@@ -4,7 +4,7 @@
   var SOFT = "cubic-bezier(0.22, 1, 0.36, 1)";
   var MOVE = "cubic-bezier(0.5, 0, 0.15, 1)";
   var LEAVE = "cubic-bezier(0.55, 0, 0.75, 0.2)";
-  var PANELS = ".panel, .tool, .dgw";
+  var PANELS = ".panel, .tool";
   var ITEMS = ".slot, .project, .meet, .month-day";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   var leaving = null;

@@ -2,13 +2,13 @@
 
 **English** · [Italiano](README.it.md)
 
-A local dashboard for your everyday tools and your own projects, reachable only from your computer: IT-Tools, Excalidraw, Stirling PDF, and a start/stop switch for each project you add. Glass interface with project cards, a command palette (`Ctrl+K`), notifications, a schedule with your events and draggable widgets (focus timer, to-do list, notes, countdown, calendar, class schedule, favourite links, world clocks). Wallpaper, color, blur and zoom are adjustable. The interface and the built-in guide are currently in Italian.
+A local dashboard for your everyday tools and your own projects, reachable only from your computer: IT-Tools, Excalidraw, Stirling PDF, and a start/stop switch for each project you add. Glass interface with project cards, a command palette (`Ctrl+K`), notifications and an agenda with your events, a to-do list and a quick note. Wallpaper, color, blur and zoom are adjustable. The interface and the built-in guide are currently in Italian.
 
 ![Home](docs/screenshots/home.jpg)
 
 ![Projects](docs/screenshots/progetti.jpg)
 
-![Widgets](docs/screenshots/widget.jpg)
+![Agenda](docs/screenshots/agenda.jpg)
 
 ## Requirements
 

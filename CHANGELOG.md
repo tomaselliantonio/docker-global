@@ -2,21 +2,20 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i numeri di versione il [versionamento semantico](https://semver.org/lang/it/).
 
-## [Non rilasciato]
+## [2.0.0] - 2026-12-29
 
 Dopo l'aggiornamento esegui `docker compose up -d --build --remove-orphans`. Se il tuo `docker-compose.override.yml` contiene un blocco `homepage:`, toglilo.
 
 ### Modificato
-- Il widget **I miei progetti** non c'è più: i progetti sono già in Home.
+- I widget trascinabili non ci sono più. **Cose da fare** e **Nota rapida** sono nella scheda Agenda, con il loro contenuto; timer, conto alla rovescia, calendario, orario delle lezioni, link preferiti e orologi sono stati rimossi.
 - La homepage di gethomepage è sostituita da una dashboard propria, con un unico stile in vetro. I temi Scrivania, Studio e Terminale e i file di configurazione in `homepage/` non esistono più.
-- Widget, nome, sfondo, colore e codice di accesso già salvati nel browser restano.
+- Cose da fare, nota, nome, sfondo, colore e codice di accesso già salvati nel browser restano.
 
 ### Aggiunto
 - Schede dei progetti con preferiti, filtri e dettaglio dei servizi.
-- Eventi: riquadro Oggi e giorni cliccabili nel widget Calendario.
+- Eventi: riquadro Oggi in Home.
 - Sfondo Salotto e font Poppins.
-- Pagina Agenda con il mese, gli eventi del giorno scelto e i prossimi appuntamenti. Si apre dal dock o dal calendario.
-- Nuovo widget Calendario: un riquadro colorato per giorno e, al clic, gli eventi del giorno.
+- Pagina Agenda con il mese, gli eventi del giorno scelto e i prossimi appuntamenti. Ha una scheda in alto.
 
 ### Corretto
 - I progetti appena aggiunti compaiono allineati con gli altri, senza configurare nulla.

@@ -27,7 +27,7 @@
     for (var i = 1; i <= 365 && out.length < 4; i++) {
       day.setDate(day.getDate() + 1);
       app.events.of(day).forEach(function (event) {
-        if (!event.lesson && out.length < 4) out.push({ date: new Date(day), event: event });
+        if (out.length < 4) out.push({ date: new Date(day), event: event });
       });
     }
     return out;
@@ -37,7 +37,7 @@
     var head = app.el("div", { "class": "view-head" });
     var titles = app.el("div");
     titles.appendChild(app.el("h1", {}, "Agenda"));
-    titles.appendChild(app.el("p", {}, "Eventi, scadenze e lezioni"));
+    titles.appendChild(app.el("p", {}, "Eventi, cose da fare e appunti"));
     head.appendChild(titles);
     var actions = app.el("div", { "class": "row" });
     actions.appendChild(app.button("round glass", "‹", function () { shift(-1); }));
@@ -84,8 +84,7 @@
 
   function cell(date, today, picked) {
     var key = app.events.iso(date);
-    // Le lezioni tornano ogni settimana: nel mese riempirebbero tutto, stanno nel dettaglio del giorno.
-    var events = app.events.of(date).filter(function (e) { return !e.lesson; });
+    var events = app.events.of(date);
     var node = app.el("button", { type: "button", "class": "month-day", "data-day": key });
     var label = date.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
     node.setAttribute("aria-label", events.length ? label + ": " + events.map(function (e) { return e.title; }).join(", ") : label);
@@ -118,9 +117,8 @@
       var text = app.el("div");
       text.appendChild(app.el("small", {}, hours(event)));
       text.appendChild(app.el("strong", {}, event.title));
-      if (!event.id) text.appendChild(app.el("small", {}, event.lesson ? "Dall'orario lezioni" : "Dal conto alla rovescia"));
       row.appendChild(text);
-      if (event.id) row.appendChild(app.round("close", "Elimina " + event.title, function () { app.events.remove(event.id); }));
+      row.appendChild(app.round("close", "Elimina " + event.title, function () { app.events.remove(event.id); }));
       panel.appendChild(row);
     });
     return panel;
@@ -153,8 +151,18 @@
     return JSON.stringify(out);
   }
 
+  // Il mese si ridisegna, lista e nota restano al loro posto: non perdono il testo che stai scrivendo.
+  function skeleton() {
+    var root = view();
+    if (!root.firstChild) {
+      root.appendChild(app.el("div"));
+      root.appendChild(app.tasks.build());
+    }
+    return root.firstChild;
+  }
+
   function paint() {
-    var box = view();
+    var box = skeleton();
     painted = state();
     box.textContent = "";
     box.appendChild(header());
@@ -174,11 +182,6 @@
 
   app.agenda = {
     paint: paint,
-    open: function (date) {
-      if (date) chosen = date;
-      if (document.body.dataset.page === "agenda") paint();
-      else app.go("agenda");
-    },
     start: function () {
       app.events.onChange(refresh);
       setInterval(refresh, 5000);

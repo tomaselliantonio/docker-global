@@ -1,8 +1,8 @@
 (function () {
-  var DG = window.DG;
-  var app = DG.app = {};
+  var app = (window.DG = {}).app = {};
 
   var ICONS = {
+    agenda: "M4 6h16v14H4zM4 10h16M8.500 3.500v4M15.500 3.500v4M8 14h3",
     calendar: "M4 6h16v14H4zM4 10h16M8.500 3.500v4M15.500 3.500v4M8 14h3",
     home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
     projects: "M4 6h6l2 2h8v11H4z",
@@ -23,16 +23,28 @@
     traefik: "M6 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM18 8.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Zm0 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM8.500 12H11c3 0 2-6 4.500-6M11 12c3 0 2 6 4.500 6"
   };
 
-  app.el = DG.el;
+  app.el = function (tag, attrs, text) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    if (text) node.textContent = text;
+    return node;
+  };
 
   app.icon = function (name) {
-    return DG.icon(ICONS[String(name).toLowerCase()] || ICONS.link);
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    var shape = document.createElementNS(ns, "path");
+    shape.setAttribute("d", ICONS[String(name).toLowerCase()] || ICONS.link);
+    svg.appendChild(shape);
+    return svg;
   };
 
   app.button = function (className, label, run, iconName) {
-    var node = DG.el("button", { type: "button", "class": className });
+    var node = app.el("button", { type: "button", "class": className });
     if (iconName) node.appendChild(app.icon(iconName));
-    if (label) node.appendChild(DG.el("span", {}, label));
+    if (label) node.appendChild(app.el("span", {}, label));
     if (run) node.addEventListener("click", run);
     return node;
   };
@@ -65,7 +77,7 @@
   };
 
   app.modal = function (label, build, className) {
-    var dialog = DG.el("dialog", { "class": "modal " + (className || ""), "aria-label": label });
+    var dialog = app.el("dialog", { "class": "modal " + (className || ""), "aria-label": label });
     var closed = [];
     var handle = {
       node: dialog,
@@ -87,15 +99,15 @@
 
   app.ask = function (title, hint, value, type, done) {
     app.modal(title, function (dialog, modal) {
-      var form = DG.el("form", { "class": "ask" });
-      form.appendChild(DG.el("h2", {}, title));
-      form.appendChild(DG.el("p", {}, hint));
-      var input = DG.el("input", { type: type, "aria-label": title, maxlength: "60", autocomplete: "off" });
+      var form = app.el("form", { "class": "ask" });
+      form.appendChild(app.el("h2", {}, title));
+      form.appendChild(app.el("p", {}, hint));
+      var input = app.el("input", { type: type, "aria-label": title, maxlength: "60", autocomplete: "off" });
       input.value = value;
       form.appendChild(input);
-      var row = DG.el("div", { "class": "row end" });
+      var row = app.el("div", { "class": "row end" });
       row.appendChild(app.button("pill", "Annulla", modal.close));
-      row.appendChild(DG.el("button", { type: "submit", "class": "pill primary" }, "Salva"));
+      row.appendChild(app.el("button", { type: "submit", "class": "pill primary" }, "Salva"));
       form.appendChild(row);
       form.addEventListener("submit", function (e) {
         e.preventDefault();

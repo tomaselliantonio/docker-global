@@ -2,13 +2,13 @@
 
 [English](README.md) · **Italiano**
 
-Una dashboard locale con gli strumenti di tutti i giorni e i tuoi progetti, raggiungibile solo dal tuo computer: IT-Tools, Excalidraw, Stirling PDF e un interruttore per ogni progetto che aggiungi. Interfaccia in vetro con schede dei progetti, ricerca rapida (`Ctrl+K`), notifiche, agenda con gli eventi e widget trascinabili (timer focus, cose da fare, note, conto alla rovescia, calendario, orario delle lezioni, link preferiti, orologi dal mondo). Sfondo, colore, sfocatura e zoom si regolano dalle impostazioni.
+Una dashboard locale con gli strumenti di tutti i giorni e i tuoi progetti, raggiungibile solo dal tuo computer: IT-Tools, Excalidraw, Stirling PDF e un interruttore per ogni progetto che aggiungi. Interfaccia in vetro con schede dei progetti, ricerca rapida (`Ctrl+K`), notifiche e un'agenda con eventi, cose da fare e nota rapida. Sfondo, colore, sfocatura e zoom si regolano dalle impostazioni.
 
 ![Home](docs/screenshots/home.jpg)
 
 ![Progetti](docs/screenshots/progetti.jpg)
 
-![Widget](docs/screenshots/widget.jpg)
+![Agenda](docs/screenshots/agenda.jpg)
 
 ## Cosa serve
 

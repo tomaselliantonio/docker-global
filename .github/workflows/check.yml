@@ -18,7 +18,7 @@ jobs:
       - name: Sintassi Python e JavaScript
         run: |
           python3 -m py_compile onboard projects-ctl/app.py scripts/release_notes.py tests/*.py
-          for f in dashboard/site/js/*.js dashboard/site/widgets/*.js dashboard/site/widgets/types/*.js; do node --check "$f"; done
+          for f in dashboard/site/js/*.js; do node --check "$f"; done
           node --check guide/site/app.js
           node --check guide/site/look.js
       - name: Sfondi elencati in THIRD-PARTY.md
